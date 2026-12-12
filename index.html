@@ -264,7 +264,7 @@ function focus(){
  <h4 style="margin:0">Pre-raid contenders</h4><p class="sub">Ranked by the community BiS guides. The number is the gain over what you wear now.</p>
  ${(d.preList||[]).slice(0,4).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
  <h4 style="margin:12px 0 0">Raid contenders <span class="muted" style="font-weight:400">(provisional)</span></h4><p class="sub">Ranked by stat score until raid BiS guides are published.</p>
- ${(d.raidList||[]).slice(0,4).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
+ ${(d.raidList||[]).slice(0,8).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
  <div class="row" style="margin-top:10px"><button id="editSlot">Edit equipped item</button></div>`;
 }
 function farm(){
