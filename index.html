@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gear and BiS tracker</title>
+<title>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -138,7 +138,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>Gear and BiS tracker</h1><div class="row"><span id="status">Connecting…</span><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
+ <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
  <nav class="chars" id="chars" aria-label="Characters"></nav>
 </div></header>
 <div class="wrap" id="view"><div class="empty muted">Loading your characters…</div></div>
@@ -470,5 +470,6 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 })();
 }
 </script>
+<script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

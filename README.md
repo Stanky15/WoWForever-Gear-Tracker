@@ -1,4 +1,4 @@
-# WoW Forever Gear and BiS Tracker
+# Stanky's WoW: Forever Pre-BiS / BiS Tracker
 
 A gear tracker for WoW: Forever, laid out like the in-game character sheet. Add your characters, import gear from the WoWSims exporter (`/wse`), and see pre-raid and raid best-in-slot upgrades for every class and spec.
 
