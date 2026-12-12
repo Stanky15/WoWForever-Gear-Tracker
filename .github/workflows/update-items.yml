@@ -1,0 +1,29 @@
+name: Update item list
+on:
+  schedule:
+    - cron: "23 11 * * *"   # daily, about 3:23 AM Pacific
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Extra item IDs to add (space separated)"
+        required: false
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/update_items.py $IDS
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+      - name: Commit if changed
+        run: |
+          if git diff --quiet items.json; then echo "No new items."; exit 0; fi
+          git config user.name "gear-tracker-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add new WoW Forever items"
+          git push

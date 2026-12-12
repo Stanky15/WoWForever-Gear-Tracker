@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gear and BiS tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f5,#0c0f1a);--panel:light-dark(#ffffff,#151a2b);--panel2:light-dark(#e4e7ef,#1d2338);
+--ink:light-dark(#141827,#e9ebf3);--mut:light-dark(#596079,#9aa1bb);--line:light-dark(#d3d7e3,#2a3150);
+--acc:light-dark(#2457d6,#79a2ff);--gold:light-dark(#8f6200,#f2c54b);--ok:light-dark(#1b7a39,#52d47d);
+--q1:light-dark(#666,#d8d8d8);--q2:light-dark(#178a00,#1eff00);--q3:light-dark(#0059c4,#3d97ff);--q4:light-dark(#7a1fc4,#b968ff);--q5:light-dark(#c45f00,#ff8000);
+--spec:light-dark(#fff3cf,#2a2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:10px}
+label input,label select,label textarea{margin-top:4px}
+a{color:var(--acc)}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0}
+.top h1{font-size:clamp(20px,3vw,26px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chars{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.chip{flex:none;display:flex;gap:8px;align-items:center;text-align:left;line-height:1.2;padding:6px 12px 6px 6px}
+.chip img{width:32px;height:32px;border-radius:6px}
+.chip small{display:block;color:var(--mut);font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+#status{font-size:13px;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:20px 0 40px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1.1fr) minmax(0,1fr);gap:6px 12px;align-items:start;align-content:start;align-self:start}
+.col{display:grid;gap:6px}
+.slot{display:flex;align-items:center;gap:8px;width:100%;padding:3px;border-radius:8px;background:none;border:1px solid transparent;min-height:52px;text-align:left}
+.slot:hover{background:var(--panel2)}
+.slot[aria-pressed=true]{background:var(--panel2);border-color:var(--acc)}
+.right .slot{flex-direction:row-reverse;text-align:right}
+.ic{position:relative;flex:none;width:46px;height:46px;border-radius:6px;border:2px solid var(--line);background:#000;overflow:hidden}
+.ic img{width:100%;height:100%;display:block}
+.ic.q2{border-color:var(--q2)}.ic.q3{border-color:var(--q3)}.ic.q4{border-color:var(--q4)}.ic.q5{border-color:var(--q5)}
+.ic .st{position:absolute;right:0;bottom:0;font-size:11px;font-weight:700;line-height:1;padding:2px 3px;border-top-left-radius:4px;background:#000c;color:#fff}
+.ic .st.bis{color:#f2c54b}.ic .st.pre{color:#52d47d}
+.right .ic .st{right:auto;left:0;border-top-left-radius:0;border-top-right-radius:4px}
+.sl-t{display:grid;line-height:1.2}
+.sl-t b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-t small{font-size:12px;color:var(--mut)}
+.q1{color:var(--q1)}.q2{color:var(--q2)}.q3{color:var(--q3)}.q4{color:var(--q4)}.q5{color:var(--q5)}
+.center{display:flex;flex-direction:column;align-items:center;align-self:stretch;gap:8px;text-align:center;background:radial-gradient(circle at 50% 25%,var(--spec),transparent 70%);border-radius:12px;padding:12px 6px}
+.center .spec{border-radius:12px;border:2px solid var(--gold);box-shadow:0 0 24px color-mix(in srgb,var(--gold) 45%,transparent)}
+.center h2{font-size:clamp(17px,1.9vw,22px)}
+.center p{margin:0;color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{padding:3px 10px 3px 4px;min-height:34px;font-size:14px;display:flex;gap:6px;align-items:center}
+.tabs button img{width:22px;height:22px;border-radius:4px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.meter{width:100%;font-size:12px;text-align:left;line-height:1.3}
+.meter .bar{height:7px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:3px}
+.meter .bar i{display:block;height:100%}
+.weps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,520px);justify-self:center;padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
+.weps .slot{flex-direction:column;text-align:center;gap:4px;padding:4px}
+.weps .sl-t{max-width:100%}.weps .sl-t b{font-size:13px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.center .spec{width:56px;height:56px}.center>div:nth-child(2){line-height:1.15}
+.zones{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}.zones button{flex:none;min-height:36px;padding:4px 10px;font-size:14px;border-radius:99px}.zones button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.zones b{font-weight:700;margin-left:4px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start}
+.side h3{font-size:20px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.sub{font-size:13px;color:var(--mut);margin:0 0 8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;border:0;border-radius:0;background:none}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.it{display:flex;gap:10px;align-items:center;padding:6px 0}
+.it .ic{width:38px;height:38px}
+.it .tx{flex:1;display:grid;line-height:1.25}
+.it .tx b{font-weight:600}
+.it .tx small{color:var(--mut);font-size:13px}
+.dl{font-size:13px;font-weight:700;white-space:nowrap}
+.dl.up{color:var(--ok)}.dl.dn{color:var(--mut)}
+.have{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mut);margin:0}
+.have input{width:20px;height:20px;min-height:20px;margin:0}
+.grp{border-top:1px solid var(--line);padding:10px 0}
+.grp:first-of-type{border-top:0}
+.grp>h4{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.boss{margin:6px 0 0 4px;padding-left:10px;border-left:2px solid var(--line)}
+.boss>div:first-child{font-size:14px;font-weight:700;color:var(--mut)}
+.rank{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel2)}
+.rank.r1{background:var(--gold);color:#000}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:12px}
+.muted{color:var(--mut)}
+.empty{padding:40px 0;text-align:center}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+.cfcls{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;font-size:13px;color:var(--mut)}.cfcls img{width:28px;height:28px;border-radius:6px;border:1px solid #6e5128}
+fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 2px;margin:0 0 6px}fieldset.specs legend{font-size:14px;color:var(--mut);padding:0 4px}
+#cfSpecs{display:flex;flex-wrap:wrap;gap:6px 14px}.spk{display:flex;align-items:center;gap:6px;color:var(--ink);margin:4px 0}.spk input{width:auto;height:auto;margin:0;flex:none;accent-color:#d4af6a}.spk img{flex:none;width:24px;height:24px;object-fit:cover;border-radius:5px;border:1px solid #6e5128}
+.ac{position:relative}.acl{position:static;margin-top:4px;background:#15110b;border:1px solid #6e5128;border-radius:8px;max-height:320px;overflow:auto;box-shadow:0 8px 24px #000a}
+.aco{display:flex;gap:8px;align-items:center;padding:5px 8px;cursor:pointer}.aco.on,.aco:hover{background:#2a2114}.aco img{width:28px;height:28px;border-radius:5px;border:1px solid #6e5128;flex:none}
+.aco span{display:flex;flex-direction:column;min-width:0}.aco b{font-size:14px}.aco small{color:#a99b84;font-size:12px}
+.aco .q1{color:#fff}.aco .q2{color:#1eff00}.aco .q3{color:#0070dd}.aco .q4{color:#a335ee}.aco .q5{color:#ff8000}.aco .q0{color:#9d9d9d}
+.delrow{display:flex;align-items:center;gap:10px;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}#cfDel{color:#b3261e;border-color:#b3261e}#cfDel[data-arm]{background:#b3261e;color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:560px){.sl-t{display:none}.sheet{grid-template-columns:auto minmax(0,1fr) auto}.weps .slot{min-width:0}}
+
+/* in-game frame */
+.sheet{--q1:#fff;--q2:#1eff00;--q3:#0070dd;--q4:#a335ee;--q5:#ff8000;color:#e8e2d0;background:radial-gradient(ellipse at 50% 45%,#2b2f44 0%,#161925 55%,#0a0c12 100%);border:3px solid #6e5128;outline:1px solid #d4af6a;outline-offset:-7px;box-shadow:inset 0 0 48px #000c,0 8px 24px #0007;border-radius:12px;padding:16px}
+.sheet .q3{--q3:#3d97ff}
+.fhead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:2px 4px 12px;border-bottom:1px solid #d4af6a55;margin-bottom:6px}
+.portrait{width:58px;height:58px;border-radius:50%;border:3px solid #d4af6a;box-shadow:0 0 0 2px #3a2a14,0 0 14px #000}
+.fhead h2{color:#ffd100;font-size:clamp(18px,2.2vw,24px);text-shadow:0 1px 3px #000}
+.fhead p{margin:0;font-size:14px;color:#e8e2d0}
+.fhead .tabs{margin-left:auto}
+.sheet button.slot:hover{background:#ffffff12}
+.sheet .slot[aria-pressed=true]{background:#ffd10014;border-color:#ffd100}
+.sheet .sl-t small{color:#a99f88}
+.sheet .ic{border-color:#4a4a4a;box-shadow:0 0 0 1px #000,inset 0 0 6px #000}
+.sheet .tabs button,.sheet #editChar{background:#2a2418;border-color:#7a5a2e;color:#e8e2d0}
+.sheet .tabs button[aria-pressed=true]{background:#7a5a2e;border-color:#d4af6a;color:#fff}
+.sheet .center{background:radial-gradient(circle at 50% 30%,#d4af6a30,transparent 62%)}
+.sheet .center .spec{width:96px;height:96px;border-radius:50%;border:3px solid #d4af6a;box-shadow:0 0 30px #d4af6a66,0 0 0 2px #3a2a14;margin-top:6px}
+.sheet .meter{color:#e8e2d0}.sheet .meter .bar{background:#0008}
+.sheet .weps{border-top-color:#d4af6a55}
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:330px;background:rgba(8,10,30,.96);border:1px solid #b9b9c4;border-radius:6px;padding:8px 10px;color:#fff;font:13px/1.4 "Source Sans 3",system-ui,sans-serif;box-shadow:0 6px 18px #000b;display:none}
+#tip .nm{font-size:15px;font-weight:700}
+#tip .r{display:flex;justify-content:space-between;gap:18px}
+#tip .q1{color:#fff}#tip .q2{color:#1eff00}#tip .q3{color:#3d97ff}#tip .q4{color:#b968ff}#tip .q5{color:#ff8000}
+#tip .c2{color:#1eff00}#tip .c0,#tip .ci{color:#9d9d9d}#tip .ci{padding-left:10px}#tip .cy{color:#ffd100;margin-top:4px}#tip .cg{color:#ffd100;margin-top:4px}
+#tip .gain{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff22;color:#ffd100}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><h1>Gear and BiS tracker</h1><div class="row"><span id="status">Connecting…</span><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
+ <nav class="chars" id="chars" aria-label="Characters"></nav>
+</div></header>
+<div class="wrap" id="view"><div class="empty muted">Loading your characters…</div></div>
+<div id="tip" role="tooltip"></div>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+
+<script>
+{
+const SLOTS=[["head","Head"],["neck","Neck"],["shoulder","Shoulder"],["back","Back"],["chest","Chest"],["wrist","Wrist"],["hands","Hands"],["waist","Waist"],["legs","Legs"],["feet","Feet"],["finger1","Ring 1"],["finger2","Ring 2"],["trinket1","Trinket 1"],["trinket2","Trinket 2"],["mainhand","Main hand"],["offhand","Off hand"],["ranged","Wand"]];
+const LEFT=["head","neck","shoulder","back","chest","wrist"],RIGHT=["hands","waist","legs","feet","finger1","finger2","trinket1","trinket2"],BOT=["mainhand","offhand","ranged"];
+const LBL=Object.fromEntries(SLOTS);
+const EMPTY={head:"head",neck:"neck",shoulder:"shoulder",back:"chest",chest:"chest",wrist:"wrists",hands:"hands",waist:"waist",legs:"legs",feet:"feet",finger1:"finger",finger2:"finger",trinket1:"trinket",trinket2:"trinket",mainhand:"mainhand",offhand:"offhand",ranged:"ranged"};
+// WoW Forever: 9 classes, classic talent trees; spec icons per class
+const CLASSES={
+ Warrior:{icon:"classicon_warrior",specs:{Arms:"ability_warrior_savageblow",Fury:"ability_warrior_innerrage",Protection:"ability_warrior_defensivestance"}},
+ Paladin:{icon:"classicon_paladin",specs:{Holy:"spell_holy_holybolt",Protection:"spell_holy_devotionaura",Retribution:"spell_holy_auraoflight"}},
+ Hunter:{icon:"classicon_hunter",specs:{"Beast Mastery":"ability_hunter_beasttaming",Marksmanship:"ability_marksmanship",Survival:"ability_hunter_swiftstrike"}},
+ Rogue:{icon:"classicon_rogue",specs:{Assassination:"ability_rogue_eviscerate",Combat:"ability_backstab",Subtlety:"ability_stealth"}},
+ Priest:{icon:"classicon_priest",specs:{Discipline:"spell_holy_wordfortitude",Holy:"spell_holy_guardianspirit",Shadow:"spell_shadow_shadowwordpain"}},
+ Shaman:{icon:"classicon_shaman",specs:{Elemental:"spell_nature_lightning",Enhancement:"spell_nature_lightningshield",Restoration:"spell_nature_magicimmunity"}},
+ Mage:{icon:"classicon_mage",specs:{Arcane:"spell_holy_magicalsentry",Fire:"spell_fire_firebolt02",Frost:"spell_frost_frostbolt02"}},
+ Warlock:{icon:"classicon_warlock",specs:{Affliction:"spell_shadow_deathcoil",Demonology:"spell_shadow_metamorphosis",Destruction:"spell_shadow_rainoffire"}},
+ Druid:{icon:"classicon_druid",specs:{Balance:"spell_nature_starfall",Feral:"ability_racial_bearform",Restoration:"spell_nature_healingtouch"}}
+};
+// Race -> classes allowed in WoW Forever (incl. the six new pairings and Skyborne per faction)
+const RACES={
+ Horde:{Orc:["Warrior","Hunter","Rogue","Shaman","Mage","Warlock"],Tauren:["Warrior","Hunter","Shaman","Druid"],Troll:["Warrior","Hunter","Rogue","Priest","Shaman","Mage","Warlock"],Undead:["Warrior","Paladin","Rogue","Priest","Mage","Warlock"],Skyborne:["Warrior","Hunter","Rogue","Shaman","Druid"]},
+ Alliance:{Human:["Warrior","Paladin","Hunter","Rogue","Priest","Mage","Warlock"],Dwarf:["Warrior","Paladin","Hunter","Rogue","Priest","Shaman"],"Night Elf":["Warrior","Hunter","Rogue","Priest","Druid"],Gnome:["Warrior","Rogue","Priest","Mage","Warlock"],Skyborne:["Warrior","Hunter","Rogue","Mage","Druid"]}
+};
+const RULESETS=["Normal","PvP","Roleplay","RP-PvP","Hardcore"];
+const CLSICON=Object.fromEntries(Object.entries(CLASSES).map(([k,v])=>[k,v.icon]));
+const specIcon=(cls,s)=>(CLASSES[cls]&&CLASSES[cls].specs[s])||CLSICON[cls];
+const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"],tbc:["TBC","tbc"],retail:["Retail",""]};
+const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
+let ICONS={};function loadSprite(n){return fetch(n+".json").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+const $=s=>document.querySelector(s);
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+let db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
+try{const h=location.hash.slice(1);if(h)cur.char=h}catch(e){}
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&!t.dataset.f){t.dataset.f=1;t.src=ico(t.dataset.fb||"inventoryslot_trinket")}},true);
+
+const charObj=()=>chars.find(c=>c.id===cur.char);
+const sid=(c,s,sl)=>`${c}__${slug(s)}__${sl}`;
+const LF=["pre","bis","preList","raidList"];
+const lkey=(sl)=>{const c=charObj()||{};return `${slug(c.cls||"")}__${slug(cur.spec||"")}__${sl}`};
+const TWO=new Set(),ITEM={};
+function itemInfo(id){id=String(id);if(ITEM[id])return ITEM[id];const v=ITEMS&&ITEMS[id];return v?{id,name:v[0],icon:v[1],q:v[2],ilvl:v[3],two:v[5]==="2h"}:null}
+function getSlot(sl){const k=sid(cur.char,cur.spec,sl),b=LISTS[lkey(sl)]||LISTS[k]||{},d=slots[k]||{},o={...d};
+ const c=charObj()||{},f=(c.faction||"")[0],ok=e=>!e.fac||!f||e.fac===f,idx=/2$/.test(sl)?1:0;
+ if(b.preList){o.preList=b.preList.filter(ok);o.raidList=(b.raidList||[]).filter(ok);
+  const t=l=>l.length?l[Math.min(idx,l.length-1)]:undefined;o.pre=t(o.preList);o.bis=t(o.raidList);if(!o.pre)delete o.pre;if(!o.bis)delete o.bis}
+ if(o.eq&&o.eq.id&&(!o.eq.icon||!o.eq.name)){const m=itemInfo(o.eq.id);if(m)o.eq={...m,...o.eq,icon:o.eq.icon||m.icon,name:o.eq.name||m.name,q:o.eq.q||m.q,ilvl:o.eq.ilvl||m.ilvl}}
+ if(o.eq&&o.eq.id&&o.eq.score==null){const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{},v=S[String(o.eq.id)];
+  o.eq={...o.eq};if(v!=null)o.eq.score=v;if(o.eq.two==null&&TWO.has(String(o.eq.id)))o.eq.two=true}
+ return o}
+const has=(d,id)=>!!id&&((d.eq&&String(d.eq.id)===String(id))||(d.have||[]).includes(String(id)));
+function state(d){
+ if(d.bis&&has(d,d.bis.id))return "bis";
+ if((d.preList||[]).some(e=>has(d,e.id))||(d.pre&&has(d,d.pre.id)))return "pre";
+ if(d.eq&&d.eq.score!=null&&d.pre&&d.pre.score!=null&&d.eq.score>=d.pre.score)return "pre";
+ return "up";
+}
+function curVal(sl){
+ if(sl==="mainhand"||sl==="offhand"){const m=getSlot("mainhand").eq||{},o=getSlot("offhand").eq||{};return (m.score||0)+(m.two?0:(o.score||0))}
+ const e=getSlot(sl).eq||{};return e.id?e.score:0;
+}
+function candVal(sl,it){
+ if(it.score==null)return null;
+ if(sl==="mainhand"){const o=getSlot("offhand").eq||{};return it.two?it.score:it.score+(o.score||0)}
+ if(sl==="offhand"){const m=getSlot("mainhand").eq||{};return m.two?null:(m.score||0)+it.score}
+ return it.score;
+}
+function delta(sl,it){const a=candVal(sl,it),b=curVal(sl);if(a==null||b==null)return null;return Math.round(a-b)}
+function link(it){const c=charObj()||{};const g=GAMES[c.game]||GAMES.forever;return it&&it.id?`https://www.wowhead.com/${g[1]?g[1]+"/":""}item=${encodeURIComponent(it.id)}`:""}
+const icHtml=(it,fb,st,sl)=>`<span class="ic ${it&&it.q?"q"+(+it.q):""}"${it&&it.id?` data-tip="${esc(it.id)}"${sl?` data-tsl="${sl}"`:""}`:""}><img alt="" src="${esc(ico(it&&it.icon?it.icon:"inventoryslot_"+fb))}" data-fb="inventoryslot_${esc(fb)}">${st?`<span class="st ${st}">${st==="bis"?"BiS":st==="pre"?"✓":"↑"}</span>`:""}</span>`;
+
+function renderChars(){
+ $("#chars").innerHTML=chars.map(c=>`<button class="chip" data-c="${esc(c.id)}" aria-pressed="${c.id===cur.char}"><img alt="" src="${esc(ico(CLSICON[c.cls]))}"><span><b>${esc(c.name)}</b><small>${esc(c.level)} ${esc(c.cls)}</small></span></button>`).join("");
+}
+function slotBtn(k){
+ const d=getSlot(k),e=d.eq||{},st=e.id||d.pre?state(d):"";
+ return `<button class="slot" data-s="${k}" aria-pressed="${cur.slot===k}" title="${esc(LBL[k])}">${icHtml(e.id?e:null,EMPTY[k],st)}<span class="sl-t"><b class="${e.q?"q"+(+e.q):""}">${esc(e.name||(e.id?"Item "+e.id:"Empty"))}</b><small>${LBL[k]}</small></span></button>`;
+}
+function render(){{const c=charObj()||{};LBL.ranged={Priest:"Wand",Mage:"Wand",Warlock:"Wand",Paladin:"Libram",Shaman:"Totem",Druid:"Idol"}[c.cls]||"Ranged"}
+ renderChars();
+ const c=charObj(),v=$("#view");
+ if(!c){v.innerHTML=`<div class="empty"><h2>No characters yet</h2><p class="muted">Add a character, then import gear.</p><button class="pri" id="addChar2">Add character</button></div>`;return}
+ if(!c.specs.includes(cur.spec))cur.spec=c.specs[0];
+ const all=SLOTS.map(([k])=>getSlot(k)),nT=SLOTS.length;
+ const nPre=all.filter(d=>state(d)!=="up").length,nBis=all.filter(d=>state(d)==="bis").length;
+ v.innerHTML=`<main>
+ <section class="sheet" aria-label="Equipped gear">
+  <div class="fhead"><img class="portrait" alt="" src="${esc(ico(specIcon(c.cls,cur.spec)))}"><div><h2>${esc(c.name)}</h2><p>Level ${esc(c.level)} ${c.gender?esc(c.gender)+" ":""}${c.race?esc(c.race)+" ":""}${esc(c.cls)}${c.faction?" · "+esc(c.faction):""}</p></div>
+   <div class="tabs" role="group" aria-label="Spec">${c.specs.map(s=>`<button data-spec="${esc(s)}" aria-pressed="${s===cur.spec}"><img alt="" src="${esc(ico(specIcon(c.cls,s)))}">${esc(s)}</button>`).join("")}</div></div>
+  <div class="col left">${LEFT.map(slotBtn).join("")}</div>
+  <div class="center">
+   <img class="spec" alt="${esc(cur.spec)} spec" src="${esc(ico(specIcon(c.cls,cur.spec)))}">
+   <div class="meter">Pre-raid BiS or better: <b>${nPre}</b> of ${nT}<div class="bar"><i style="width:${nPre/nT*100}%;background:var(--ok)"></i></div></div>
+   <div class="meter">Raid BiS: <b>${nBis}</b> of ${nT}<div class="bar"><i style="width:${nBis/nT*100}%;background:var(--gold)"></i></div></div>
+   <button id="editChar" style="min-height:30px;padding:2px 10px;font-size:13px">Edit character</button>
+  </div>
+  <div class="col right">${RIGHT.map(slotBtn).join("")}</div>
+  <div class="weps">${BOT.map(slotBtn).join("")}</div>
+ </section>
+ <aside class="side" id="side">${cur.slot?focus():farm()}</aside>
+ </main>`;
+}
+function itemRow(sl,it,i,d,opt){
+ const dl=delta(sl,it),l=link(it),mine=has(d,it.id),wearing=d.eq&&String(d.eq.id)===String(it.id);
+ const src=it.kind==="raid"||it.kind==="dungeon"?`${it.boss} · ${it.zone}`:it.boss;
+ const right=opt.self?"":mine?`<span class="dl up">${wearing?"Wearing":"Have"}</span>`:dl==null?`<span class="dl dn">${it.score==null?"not scored":"—"}</span>`:`<span class="dl ${dl>0?"up":"dn"}">${dl>0?"+":""}${dl}</span>`;
+ return `<div class="it">${opt.rank?`<span class="rank ${i===0?"r1":""}">${i+1}</span>`:""}${icHtml(it,EMPTY[sl],"",sl)}
+ <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small></span>
+ ${right}${opt.check&&!wearing?`<label class="have" title="I have this"><input type="checkbox" data-have="${esc(it.id)}" data-sl="${sl}" ${mine?"checked":""}>Have</label>`:""}</div>`;
+}
+function focus(){
+ const sl=cur.slot,d=getSlot(sl),e=d.eq||{};
+ return `<div class="hd"><h3>${LBL[sl]}</h3><button id="closeSlot">Back to farm list</button></div>
+ <div class="box">${e.id?itemRow(sl,{...e,kind:"",boss:"Equipped now"},0,d,{self:1}):`<p class="muted">Nothing equipped${d.note?". "+esc(d.note):""}</p>`}</div>
+ <h4 style="margin:0">Pre-raid contenders</h4><p class="sub">Ranked by the community BiS guides. The number is the gain over what you wear now.</p>
+ ${(d.preList||[]).slice(0,4).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
+ <h4 style="margin:12px 0 0">Raid contenders <span class="muted" style="font-weight:400">(provisional)</span></h4><p class="sub">Ranked by stat score until raid BiS guides are published.</p>
+ ${(d.raidList||[]).slice(0,4).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
+ <div class="row" style="margin-top:10px"><button id="editSlot">Edit equipped item</button></div>`;
+}
+function farm(){
+ const mode=cur.farm,G={};let n=0;
+ for(const [sl] of SLOTS){
+  const d=getSlot(sl),list=mode==="pre"?(d.preList||[]).slice(0,4):(d.raidList||[]).slice(0,4);
+  const pair=/[12]$/.test(sl)?getSlot(sl.slice(0,-1)+(sl.endsWith("1")?"2":"1")):null;
+  for(const it of list){
+   if(has(d,it.id)||(pair&&has(pair,it.id)))continue;
+   const dl=delta(sl,it);if(dl==null||dl<=0)continue;
+   const inst=it.kind==="dungeon"||it.kind==="raid";
+   const k=inst?it.zone:KIND[it.kind]||"Other",b=inst?it.boss:"";
+   const g=G[k]??={name:k,inst,bosses:{}};
+   const B=g.bosses[b]??={};
+   if(!B[it.id]||B[it.id].dl<dl)B[it.id]={it,sl,dl,d};
+  }
+ }
+ for(const g of Object.values(G)){g.n=Object.values(g.bosses).reduce((a,b)=>a+Object.keys(b).length,0);n+=g.n}
+ const all=Object.values(G).sort((a,b)=>(b.inst-a.inst)||b.n-a.n);
+ let z=cur.zone[mode];if(z&&!G[z])z=cur.zone[mode]="";
+ const order=z?[G[z]]:all;
+ const chips=all.length>1?`<div class="zones" role="group" aria-label="Instance">${[["","All",n],...all.map(g=>[g.name,g.name,g.n])].map(([k,l,c])=>`<button data-zone="${esc(k)}" aria-pressed="${k===(z||"")}">${esc(l)}<b>${c}</b></button>`).join("")}</div>`:"";
+ const body=order.map(g=>`<div class="grp"><h4><span>${esc(g.name)}</span><span class="muted">${g.n} upgrade${g.n>1?"s":""}</span></h4>${
+  Object.entries(g.bosses).sort((a,b)=>Object.keys(b[1]).length-Object.keys(a[1]).length).map(([b,items])=>`<div class="boss">${b?`<div>${esc(b)}</div>`:""}${Object.values(items).sort((x,y)=>y.dl-x.dl).map(o=>itemRow(o.sl,o.it,0,o.d,{slotName:1})).join("")}</div>`).join("")}</div>`).join("");
+ return `<div class="hd"><h3>Where to farm</h3></div>
+ <div class="seg" role="group" aria-label="List"><button data-farm="pre" aria-pressed="${mode==="pre"}">Pre-raid</button><button data-farm="raid" aria-pressed="${mode==="raid"}">Raid</button></div>
+ <p class="sub">${n?`${n} upgrades for ${esc(cur.spec)}, grouped by ${mode==="pre"?"dungeon and boss":"raid and boss"}. Pick where you're heading to focus the list. Click a slot to compare its top contenders.`:"Nothing left to farm here for this spec."}</p>${chips}${body}`;
+}
+
+const dlg=$("#dlg"),form=$("#dlgForm");let onSave=null;
+function open(html,fn){form.innerHTML=html+`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="dCancel">Cancel</button><button class="pri" value="ok">Save</button></div>`;onSave=fn;form.onchange=form.onclick=null;dlg.showModal()}
+form.addEventListener("submit",e=>{e.preventDefault();if(onSave&&onSave(new FormData(form))===false)return;dlg.close()});
+form.addEventListener("click",e=>{if(e.target.id==="dCancel")dlg.close()});
+function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever",realm:"PvP",race:"Troll",faction:"Horde"};
+ const fac=RACES[c.faction]?c.faction:"Horde";
+ const opt=(v,sel)=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(v)}</option>`;
+ const rs=RULESETS.includes(c.realm)||!c.realm?RULESETS:[...RULESETS,c.realm];
+ open(`<h3>${c.id?"Edit":"Add"} character</h3>
+ <div class="seg" role="group" aria-label="Faction">${Object.keys(RACES).map(f=>`<button type="button" data-fac="${f}" aria-pressed="${f===fac}">${f}</button>`).join("")}</div>
+ <input type="hidden" name="faction" value="${esc(fac)}">
+ <label>Name<input name="name" required placeholder="First and last name" value="${esc(c.name)}"></label>
+ <div class="grid2"><label>Race<select name="race" id="cfRace"></select></label><label>Class<select name="cls" id="cfCls"></select></label>
+ <label>Gender<select name="gender"><option value="">Not set</option>${["Male","Female"].map(g=>opt(g,c.gender||"")).join("")}</select></label><span></span>
+ <label>Level<select name="level">${Array.from({length:60},(_,i)=>60-i).map(l=>`<option ${l===+c.level?"selected":""}>${l}</option>`).join("")}</select></label>
+ <label>Realm type<select name="realm">${rs.map(r=>opt(r,c.realm||"PvP")).join("")}</select></label></div>
+ <div class="cfcls"><img id="cfIcon" alt=""><span id="cfNote"></span></div>
+ <fieldset class="specs"><legend>Specs to track</legend><div id="cfSpecs"></div></fieldset><p class="note" id="cfErr"></p>${c.id?`<div class="delrow"><button type="button" id="cfDel">Delete character</button><span class="note" id="cfDelNote"></span></div>`:""}`,fd=>{
+  const specs=fd.getAll("spec");
+  const o={...c,name:fd.get("name").trim(),realm:fd.get("realm"),race:fd.get("race"),gender:fd.get("gender")||"",faction:fd.get("faction"),cls:fd.get("cls"),level:+fd.get("level")||1,game:c.game||"forever",specs};
+  if(!o.name)return false;
+  if(!specs.length){$("#cfErr").textContent="Pick at least one spec to track.";return false}
+  o.id=c.id||slug(o.name);
+  save("characters/"+o.id,o);cur.char=o.id;try{location.hash=o.id}catch(e){}});
+ let picked=c.specs.slice();
+ const fill=()=>{
+  const f=form.querySelector("[name=faction]").value,rSel=$("#cfRace"),cSel=$("#cfCls");
+  const races=Object.keys(RACES[f]);const race=races.includes(rSel.value)?rSel.value:(races.includes(c.race)?c.race:races[0]);
+  rSel.innerHTML=races.map(r=>opt(r,race)).join("");
+  const classes=RACES[f][race];const cls=classes.includes(cSel.value)?cSel.value:(classes.includes(c.cls)?c.cls:classes[0]);
+  cSel.innerHTML=classes.map(k=>opt(k,cls)).join("");
+  $("#cfIcon").src=ico(CLSICON[cls]);
+  $("#cfNote").textContent=`${classes.length} classes available to ${f} ${race}`;
+  const specs=Object.keys(CLASSES[cls].specs);picked=picked.filter(s=>specs.includes(s));
+  if(!picked.length)picked=[specs[0]];
+  $("#cfSpecs").innerHTML=specs.map(s=>`<label class="spk"><input type="checkbox" name="spec" value="${esc(s)}" ${picked.includes(s)?"checked":""}><img alt="" src="${esc(ico(CLASSES[cls].specs[s]))}">${esc(s)}</label>`).join("");
+ };
+ form.onchange=e=>{if(e.target.name==="spec")picked=[...form.querySelectorAll('input[name=spec]:checked')].map(i=>i.value);else if(e.target.id==="cfRace"||e.target.id==="cfCls")fill()};
+ form.onclick=e=>{if(e.target.id==="cfDel"){const t=e.target;if(t.dataset.arm){delChar(c.id);dlg.close()}else{t.dataset.arm=1;t.textContent="Click again to delete "+c.name;$("#cfDelNote").textContent="This removes the character and all of its saved gear. It can't be undone."}return}
+  const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
+ fill();
+}
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
+ Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
+ Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
+ Warlock:{Dagger:"1",Sword:"1",Staff:"2"},Druid:{Dagger:"1",["Fist Weapon"]:"1",Mace:"12",Staff:"2"}};
+const ARMOR={Warrior:"Plate Mail Leather Cloth",Paladin:"Plate Mail Leather Cloth",Hunter:"Mail Leather Cloth",Shaman:"Mail Leather Cloth",Rogue:"Leather Cloth",Druid:"Leather Cloth",Priest:"Cloth",Mage:"Cloth",Warlock:"Cloth"};
+const RANGED={Bow:"Warrior Rogue Hunter",Crossbow:"Warrior Rogue Hunter",Gun:"Warrior Rogue Hunter",Thrown:"Warrior Rogue Hunter",Wand:"Priest Mage Warlock",Libram:"Paladin",Totem:"Shaman",Idol:"Druid"};
+const DW="Warrior Rogue Hunter",SHIELD="Warrior Paladin Shaman";
+function canEquip(c,sl,v){const[,, ,,req,s,sub,cl,fac]=v,cls=c.cls;
+ if(cl&&!cl.split(/,\s*/).includes(cls))return false;
+ if(fac&&c.faction&&fac!==c.faction[0])return false;
+ if(req>(+c.level||60))return false;
+ const base=sl.replace(/[12]$/,"");
+ const wep=h=>{const p=(PROF[cls]||{})[sub];return !!p&&p.includes(h)};
+ if(base==="mainhand")return s==="mh"||s==="1h"?wep("1"):s==="2h"?wep("2"):false;
+ if(base==="offhand")return s==="held"||(s==="shield"&&SHIELD.includes(cls))||((s==="oh"||s==="1h")&&DW.includes(cls)&&wep("1"));
+ if(base==="ranged")return s==="ranged"&&(RANGED[sub]||"").split(" ").includes(cls);
+ if(s!==base)return false;
+ if(["Cloth","Leather","Mail","Plate"].includes(sub))return ARMOR[cls].includes(sub);
+ return true}
+function slotForm(){const d=getSlot(cur.slot),e=d.eq||{},c=charObj()||{};let pick=null,hits=[],hi=0;
+ open(`<h3>${LBL[cur.slot]} · ${esc(cur.spec)}</h3><p class="note">Start typing an item name. Only items a level ${esc(c.level)} ${esc(c.faction||"")} ${esc(c.cls)} can equip in this slot are listed.</p>
+ <label>Item<div class="ac"><input name="n" id="acIn" autocomplete="off" placeholder="Search items…" value="${esc(e.name)}"><div class="acl" id="acList" role="listbox"></div></div></label>
+ <label>Item ID<input name="i" id="acId" inputmode="numeric" value="${esc(e.id)}"></label><p class="note" id="acNote"></p>`,fd=>{
+  const n=fd.get("n").trim(),i=fd.get("i").trim(),same=String(e.id)===i;
+  if(pick&&String(pick.id)===i){saveSlot(cur.slot,{...d,eq:pick});return}
+  if(i&&!same&&!itemInfo(i))queueMissing([i]);
+  saveSlot(cur.slot,{...d,eq:i||n?(same?{...e,name:n}:{id:i,name:n}):{}})});
+ const inp=$("#acIn"),list=$("#acList"),idf=$("#acId"),note=$("#acNote");
+ note.textContent="Loading item list…";
+ const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{};
+ const show=()=>{list.innerHTML=hits.map((h,k)=>{const v=h[1],sc=S[h[0]];return `<div class="aco${k===hi?" on":""}" role="option" data-k="${k}"><img alt="" src="${esc(ico(v[1]))}"><span><b class="q${+v[2]||1}">${esc(v[0])}</b><small>ilvl ${v[3]}${v[6]?" · "+esc(v[6]):""}${v[4]>1?" · req "+v[4]:""}${sc!=null?" · score "+sc:""}</small></span></div>`}).join("");list.hidden=!hits.length};
+ const search=()=>{if(!ITEMS)return;const q=inp.value.trim().toLowerCase();pick=null;hi=0;
+  if(q.length<2){hits=[];show();return}
+  const all=[];for(const id in ITEMS){const v=ITEMS[id];if(!canEquip(c,cur.slot,v))continue;const n=v[0].toLowerCase(),p=n.indexOf(q);if(p<0&&id!==q)continue;all.push([id,v,(p===0?0:1),-(S[id]||0),-v[3]])}
+  all.sort((a,b)=>a[2]-b[2]||a[3]-b[3]||a[4]-b[4]);hits=all.slice(0,12);note.textContent=all.length?`${all.length} match${all.length>1?"es":""}`:"No equippable items match. You can still type an item ID.";show()};
+ const choose=k=>{const h=hits[k];if(!h)return;const[id,v]=h;pick={id,name:v[0],icon:v[1],q:v[2],ilvl:v[3],two:v[5]==="2h"};if(S[id]!=null)pick.score=S[id];
+  inp.value=v[0];idf.value=id;hits=[];show();note.textContent="Selected "+v[0]+". Press Save."};
+ inp.addEventListener("input",search);
+ inp.addEventListener("keydown",ev=>{if(!hits.length)return;if(ev.key==="ArrowDown"){hi=Math.min(hi+1,hits.length-1);show();ev.preventDefault()}else if(ev.key==="ArrowUp"){hi=Math.max(hi-1,0);show();ev.preventDefault()}else if(ev.key==="Enter"){choose(hi);ev.preventDefault()}else if(ev.key==="Escape"){hits=[];show();ev.preventDefault();ev.stopPropagation()}});
+ list.addEventListener("mousedown",ev=>{const o=ev.target.closest(".aco");if(o){ev.preventDefault();choose(+o.dataset.k)}});
+ loadItems().then(()=>{note.textContent="";if(inp.value&&inp.value!==(e.name||""))search()}).catch(()=>{note.textContent="Couldn't load the item list. You can still type an item ID."});
+ setTimeout(()=>inp.focus(),0);
+}
+function importForm(){
+ open(`<h3>Import ${esc(cur.spec)} gear</h3><p class="note">Paste the export from the WoWSims Exporter addon (/wse). It sets what you're wearing in each slot, with icons and stats filled in.</p><label>Export text<textarea name="t" rows="8" required></textarea></label><p class="note" id="impErr"></p>`,fd=>{
+  let o;try{o=JSON.parse(fd.get("t"))}catch(e){$("#impErr").textContent="That doesn't look like JSON. Copy the whole export.";return false}
+  const items=(o.gear&&o.gear.items)||o.items||(Array.isArray(o)?o:null);
+  if(!items){$("#impErr").textContent="No item list found in that export.";return false}
+  setStatus("Importing…");
+  loadItems().catch(()=>null).then(()=>{const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{},miss=[];let n=0;
+   items.slice(0,SLOTS.length).forEach((it,i)=>{const k=SLOTS[i][0],d=getSlot(k);const id=String(it&&(it.id||it.itemId||(typeof it==="number"?it:""))||"");
+    let eq={};if(id){const m=itemInfo(id);eq=m?{...m,id}:{id};if(S[id]!=null)eq.score=S[id];if(!m)miss.push(id);n++}
+    saveSlot(k,{...d,eq})});
+   setStatus(`Imported ${n} items`+(miss.length?`. ${miss.length} not in the item list yet (IDs ${miss.join(", ")}). Looking them up on Wowhead…`:"."));if(miss.length)lookupItems(miss).then(n=>{render();setStatus(`Imported ${items.length?Math.min(items.length,SLOTS.length):0} items.`+(miss.length-n?` ${miss.length-n} couldn't be found on Wowhead (IDs ${miss.filter(i=>!itemInfo(i)).join(", ")}).`:""))})});
+ });
+}
+function delChar(id){const keys=Object.keys(slots).filter(k=>(slots[k]||{}).char===id||k.startsWith(id+"__"));
+ chars=chars.filter(c=>c.id!==id);keys.forEach(k=>delete slots[k]);cur.char=chars[0]&&chars[0].id;cur.spec=null;cur.slot=null;try{location.hash=cur.char||""}catch(e){}render();
+ if(db){db.doc("characters/"+id).delete().catch(()=>setStatus("Couldn't delete. Check your connection."));keys.forEach(k=>db.doc("slots/"+k).delete().catch(()=>{}))}}
+function save(path,obj){
+ if(path.startsWith("characters/")){const i=chars.findIndex(c=>c.id===obj.id);i>=0?chars[i]=obj:chars.push(obj)}
+ else slots[path.split("/")[1]]=obj;
+ render();
+ if(db)db.doc(path).set(obj).catch(()=>setStatus("Couldn't save. Check your connection."));
+}
+function saveSlot(k,d){const o={...d,char:cur.char,spec:cur.spec,slot:k};if(LISTS[lkey(k)]||LISTS[sid(cur.char,cur.spec,k)])for(const f of LF)delete o[f];save("slots/"+sid(cur.char,cur.spec,k),o)}
+const setStatus=t=>{$("#status").textContent=t};
+function queueMissing(ids){lookupItems(ids).then(n=>{if(n){render();setStatus(`Looked up ${n} new item${n>1?"s":""} on Wowhead.`)}})}
+const SLOTRAW={"Head":"head","Neck":"neck","Shoulder":"shoulder","Back":"back","Chest":"chest","Robe":"chest","Wrist":"wrist","Hands":"hands","Waist":"waist","Legs":"legs","Feet":"feet","Finger":"finger","Trinket":"trinket","One-Hand":"1h","Main Hand":"mh","Two-Hand":"2h","Held In Off-hand":"held","Off Hand":"oh","Relic":"ranged","Thrown":"ranged","Ranged":"ranged","Wand":"ranged"};
+const LOOKED={};async function lookupItems(ids){await loadItems().catch(()=>{});let n=0;
+ await Promise.all([...new Set(ids)].filter(id=>/^\d+$/.test(id)&&!itemInfo(id)).map(async id=>{try{
+  const j=await (await fetch("https://nether.wowhead.com/forever/tooltip/item/"+id)).json();if(!j||!j.tooltip)return;
+  const t=j.tooltip,txt=t.replace(/<[^>]+>/g," ").replace(/\s+/g," ");
+  const m=t.match(/<table width="100%"><tr><td>([^<]+)<\/td><th>(.*?)<\/th>/),raw=m?m[1]:"",sub=m?m[2].replace(/<[^>]+>/g,"").trim():"";
+  let slot=SLOTRAW[raw]||"";if(slot==="oh"&&sub==="Shield")slot="shield";
+  const il=t.match(/<!--ilvl-->(\d+)/),rq=txt.match(/Requires Level (\d+)/),cl=txt.match(/Classes: ([A-Za-z ,]+?)(?= Requires|$| [A-Z][a-z]+:| \(| {2})/);
+  ITEMS[id]=LOOKED[id]=[j.name,j.icon||"inv_misc_questionmark",j.quality||1,il?+il[1]:0,rq?+rq[1]:1,slot,sub,cl?cl[1].trim():"",""];n++}catch(e){}}));
+ if(n)try{const o=JSON.parse(localStorage.getItem("gearTracker.items")||"{}");Object.assign(o,LOOKED);localStorage.setItem("gearTracker.items",JSON.stringify(o))}catch(e){}
+ return n}
+document.addEventListener("click",e=>{const t=e.target.closest("button,input");if(!t)return;
+ if(t.dataset.c){cur.char=t.dataset.c;cur.spec=null;cur.slot=null;try{location.hash=t.dataset.c}catch(x){}render()}
+ else if(t.dataset.spec){cur.spec=t.dataset.spec;render()}
+ else if(t.dataset.s){cur.slot=cur.slot===t.dataset.s?null:t.dataset.s;render()}
+ else if(t.dataset.farm){cur.farm=t.dataset.farm;render()}
+ else if(t.dataset.zone!==undefined){cur.zone[cur.farm]=t.dataset.zone;render()}
+ else if(t.dataset.have){const sl=t.dataset.sl,d=getSlot(sl),h=new Set(d.have||[]);t.checked?h.add(t.dataset.have):h.delete(t.dataset.have);saveSlot(sl,{...d,have:[...h]})}
+ else if(t.id==="closeSlot"){cur.slot=null;render()}
+ else if(t.id==="addChar"||t.id==="addChar2")charForm();
+ else if(t.id==="editChar")charForm(charObj());
+ else if(t.id==="editSlot")slotForm();
+ else if(t.id==="imp"){if(charObj())importForm()}
+});
+
+/* tooltips */
+const tip=$("#tip");
+function showTip(el,x,y){
+ const id=el.dataset.tip,t=TIPS[id];if(!t){tip.style.display="none";return}
+ const sl=el.dataset.tsl;let gain="";
+ if(sl){const it=[...(getSlot(sl).preList||[]),...(getSlot(sl).raidList||[])].find(e=>String(e.id)===id);const dl=it&&delta(sl,it);if(dl!=null)gain=`<div class="gain">${dl>0?"Upgrade: +"+dl:dl===0?"Same as equipped":"Downgrade: "+dl} vs. what you wear</div>`}
+ tip.innerHTML=`<div class="nm q${+t.q||1}">${esc(t.n)}</div>`+t.l.map(([l,r,c])=>`<div class="r c${esc(c)}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("")+gain;
+ tip.style.display="block";moveTip(x,y);
+}
+function moveTip(x,y){const w=tip.offsetWidth,h=tip.offsetHeight;let L=x+16,T=y+16;if(L+w>innerWidth-8)L=x-w-16;if(T+h>innerHeight-8)T=Math.max(8,innerHeight-h-8);tip.style.left=Math.max(8,L)+"px";tip.style.top=T+"px"}
+document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]")||e.target.closest(".slot")?.querySelector("[data-tip]");el?showTip(el,e.clientX,e.clientY):tip.style.display="none"});
+document.addEventListener("mousemove",e=>{if(tip.style.display==="block")moveTip(e.clientX,e.clientY)});
+document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.target.querySelector("[data-tip]");if(el){const r=el.getBoundingClientRect();showTip(el,r.right,r.top)}else tip.style.display="none"});
+document.addEventListener("scroll",()=>{tip.style.display="none"},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
+fetch("tips.json").then(r=>r.json()).then(j=>{TIPS=j}).catch(()=>{});
+loadSprite("sprite2").then(render).catch(()=>{});
+setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
+fetch("lists.json").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+render();
+const timer=0;
+function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
+ const put=o=>{localStorage.setItem(K,JSON.stringify(o));emit()};
+ const snap=c=>{const col=all()[c]||{};return{docs:Object.keys(col).map(id=>({id,data:()=>col[id]}))}};
+ const emit=()=>{for(const c in subs)subs[c].forEach(f=>f(snap(c)))};
+ window.addEventListener("storage",e=>{if(e.key===K)emit()});
+ return{collection:c=>({onSnapshot:(f)=>{(subs[c]=subs[c]||[]).push(f);setTimeout(()=>f(snap(c)),0)}}),
+  doc:p=>{const[c,id]=p.split("/");return{set:async o=>{const a=all();(a[c]=a[c]||{})[id]=o;put(a)},delete:async()=>{const a=all();if(a[c])delete a[c][id];put(a)}}},
+  dump:()=>all(),load:o=>put(o)}}
+$("#bak").onclick=()=>{const blob=new Blob([JSON.stringify({app:"gear-tracker",v:1,at:new Date().toISOString(),data:db.dump()},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gear-tracker-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);setStatus("Backup saved.")};
+$("#rst").onclick=()=>$("#rstF").click();
+$("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());const d=o.data||o;if(typeof d!=="object"||!(d.characters||d.slots))throw 0;
+ const have=Object.keys((db.dump().characters)||{}).length;if(have&&!confirm("Replace your current characters and gear with this backup?"))return;db.load({characters:d.characters||{},slots:d.slots||{}});setStatus("Backup restored.")}catch(x){setStatus("That file isn't a tracker backup.")}};
+(async()=>{
+ db=localDb();
+ db.collection("characters").onSnapshot(s=>{clearTimeout(timer);setStatus("Saved in this browser");chars=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.level-a.level);if(!cur.char||!chars.some(c=>c.id===cur.char))cur.char=chars[0]&&chars[0].id;render()},()=>setStatus("Couldn't load characters."));
+ db.collection("slots").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());slots=o;render()},()=>setStatus("Couldn't load gear."));
+})();
+}
+</script>
+</body>
+</html>
