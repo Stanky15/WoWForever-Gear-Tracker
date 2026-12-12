@@ -86,6 +86,7 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;
 .dl.up{color:var(--ok)}.dl.dn{color:var(--mut)}
 .have{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mut);margin:0}
 .have input{width:20px;height:20px;min-height:20px;margin:0}
+.haveb{min-height:28px;padding:2px 10px;font-size:13px;white-space:nowrap;margin-left:6px}
 .grp{border-top:1px solid var(--line);padding:10px 0}
 .grp:first-of-type{border-top:0}
 .grp>h4{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px}
@@ -254,7 +255,7 @@ function itemRow(sl,it,i,d,opt){
  const right=opt.self?"":mine?`<span class="dl up">${wearing?"Wearing":"Have"}</span>`:dl==null?`<span class="dl dn">${it.score==null?"not scored":"—"}</span>`:`<span class="dl ${dl>0?"up":"dn"}">${dl>0?"+":""}${dl}</span>`;
  return `<div class="it">${opt.rank?`<span class="rank ${i===0?"r1":""}">${i+1}</span>`:""}${icHtml(it,EMPTY[sl],"",sl)}
  <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small></span>
- ${right}${opt.check&&!wearing?`<label class="have" title="I have this"><input type="checkbox" data-have="${esc(it.id)}" data-sl="${sl}" ${mine?"checked":""}>Have</label>`:""}</div>`;
+ ${right}${opt.check&&!wearing?`<button type="button" class="haveb" data-have="${esc(it.id)}" data-sl="${sl}" title="${mine?"Put this back on":"I have this. Equip it on my character sheet."}">${mine?"Equip":"Have it"}</button>`:""}</div>`;
 }
 function focus(){
  const sl=cur.slot,d=getSlot(sl),e=d.eq||{};
@@ -421,7 +422,14 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  else if(t.dataset.s){cur.slot=cur.slot===t.dataset.s?null:t.dataset.s;render()}
  else if(t.dataset.farm){cur.farm=t.dataset.farm;render()}
  else if(t.dataset.zone!==undefined){cur.zone[cur.farm]=t.dataset.zone;render()}
- else if(t.dataset.have){const sl=t.dataset.sl,d=getSlot(sl),h=new Set(d.have||[]);t.checked?h.add(t.dataset.have):h.delete(t.dataset.have);saveSlot(sl,{...d,have:[...h]})}
+ else if(t.dataset.have){const sl=t.dataset.sl,id=t.dataset.have,d=getSlot(sl),h=new Set(d.have||[]);
+  {const it=[...(d.preList||[]),...(d.raidList||[])].find(e=>String(e.id)===id)||itemInfo(id)||{id};
+   if(d.eq&&d.eq.id)h.add(String(d.eq.id));h.delete(id);
+   const eq={id,name:it.name,icon:it.icon,q:it.q,ilvl:it.ilvl,two:!!it.two};if(it.score!=null)eq.score=it.score;
+   saveSlot(sl,{...d,eq,have:[...h],note:""});
+   if(sl==="mainhand"&&eq.two){const o=getSlot("offhand");if(o.eq&&o.eq.id){const oh=new Set(o.have||[]);oh.add(String(o.eq.id));saveSlot("offhand",{...o,eq:{},have:[...oh],note:"Empty because you use a two-hand weapon."})}}
+   else if(sl==="offhand"){const m=getSlot("mainhand");if(m.eq&&m.eq.two){const mh=new Set(m.have||[]);mh.add(String(m.eq.id));saveSlot("mainhand",{...m,eq:{},have:[...mh]})}}
+   setStatus(`Equipped ${it.name||"item "+id}.`)}}
  else if(t.id==="closeSlot"){cur.slot=null;render()}
  else if(t.id==="addChar"||t.id==="addChar2")charForm();
  else if(t.id==="editChar")charForm(charObj());
