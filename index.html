@@ -176,7 +176,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130102").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130102"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130112").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130112"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -194,9 +194,33 @@ function getSlot(sl){const k=sid(cur.char,cur.spec,sl),b=LISTS[lkey(sl)]||LISTS[
  if(b.preList){o.preList=b.preList.filter(ok);o.raidList=(b.raidList||[]).filter(ok);
   const t=l=>l.length?l[Math.min(idx,l.length-1)]:undefined;o.pre=t(o.preList);o.bis=t(o.raidList);if(!o.pre)delete o.pre;if(!o.bis)delete o.bis}
  if(o.eq&&o.eq.id&&(!o.eq.icon||!o.eq.name)){const m=itemInfo(o.eq.id);if(m)o.eq={...m,...o.eq,icon:o.eq.icon||m.icon,name:o.eq.name||m.name,q:o.eq.q||m.q,ilvl:o.eq.ilvl||m.ilvl}}
- if(o.eq&&o.eq.id&&o.eq.score==null){const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{},v=S[String(o.eq.id)];
-  o.eq={...o.eq};if(v!=null)o.eq.score=v;if(o.eq.two==null&&TWO.has(String(o.eq.id)))o.eq.two=true}
+ if(o.eq&&o.eq.id){const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{},v=S[String(o.eq.id)];
+  o.eq={...o.eq};if(v!=null)o.eq.score=v;else{const x=textScore(o.eq.id,sl.replace(/[12]$/,""));if(x!=null)o.eq.score=x}
+  if(o.eq.two==null&&TWO.has(String(o.eq.id)))o.eq.two=true}
  return o}
+// --- score any item from its tooltip text with the spec's stat weights (same rules as the list builder)
+function statsFromText(txt){txt=txt.split(/\(\d\/\d\)/)[0];const s={},one=re=>{const m=txt.match(re);return m?+m[1]:0},ff=re=>{let t=0;for(const m of txt.matchAll(re))t+=+m[1];return t};
+ for(const k of ["Stamina","Intellect","Spirit","Strength","Agility"])s[k.slice(0,3).toLowerCase()]=one(new RegExp("\\+(\\d+) "+k));
+ let heal=0,sp=0;for(const m of txt.matchAll(/Increases healing done by up to (\d+) and damage done by up to (\d+)/g)){heal+=+m[1];sp+=+m[2]}
+ for(const m of txt.matchAll(/Increases damage and healing done by magical spells and effects by up to (\d+)/g)){heal+=+m[1];sp+=+m[1]}
+ heal+=ff(/Increases healing done by (?:magical )?spells and effects by up to (\d+)/g);
+ s.heal=heal;s.sp=sp;s.shadow=ff(/Increases damage done by Shadow spells and effects by up to (\d+)/g)+ff(/Increases shadow spell and effect damage by up to (\d+)/g);
+ s.mp5=one(/Restores (\d+) mana (?:per|every) 5 sec/);s.scrit=one(/critical strike (?:with spells )?by ([\d.]+)%/i);s.shit=one(/chance to hit (?:with spells )?by ([\d.]+)%/i);
+ s.ap=ff(/\+ ?(\d+) Attack Power(?! in Cat| when fighting|\s+in Cat)/g)+ff(/Increases (?:your )?attack power by (\d+)/g);
+ s.rap=ff(/\+ ?(\d+) ranged Attack Power/g)+ff(/Increases ranged attack power by (\d+)/g);s.fap=ff(/\+ ?(\d+) Attack Power in Cat/g);
+ s.crit_m=ff(/critical strike with melee and ranged attacks by ([\d.]+)%/gi);s.crit_g=ff(/chance to get a critical strike by ([\d.]+)%/gi);s.crit_s=ff(/critical strike with spells(?: and attacks)? by ([\d.]+)%/gi);
+ s.hit_m=ff(/chance to hit with melee and ranged attacks by ([\d.]+)%/gi);s.hit_g=ff(/chance to hit by ([\d.]+)%/gi);s.hit_s=ff(/chance to hit with spells by ([\d.]+)%/gi);
+ s.def=ff(/Increased Defense \+ ?(\d+)/g)+ff(/\+(\d+) Defense/g);s.dodge=ff(/chance to dodge an attack by ([\d.]+)%/g);s.parry=ff(/chance to parry an attack by ([\d.]+)%/g);
+ s.block=ff(/chance to block attacks with a shield by ([\d.]+)%/g);s.bv=ff(/\+ ?(\d+) Block Value/g)+ff(/block value of your shield by (\d+)/g);
+ s.armor=one(/(\d+) Armor/);s.wdps=one(/\(([\d.]+) damage per second\)/);
+ for(const c of ["Fire","Frost","Arcane","Nature","Holy"])s[c.toLowerCase()]=ff(new RegExp("(?:damage done by "+c+" spells and effects by up to|"+c.toLowerCase()+" spell and effect damage by up to) (\\d+)","g"));
+ s.skill=ff(/Increased (?:Swords|Daggers|Maces|Axes|Two-handed \w+|Bows|Guns|Crossbows|Fist Weapons) \+ ?(\d+)/g);return s}
+function statV(s,k){return k==="crit"?(s.crit_m||0)+(s.crit_g||0):k==="hit"?(s.hit_m||0)+(s.hit_g||0):k==="scrit"?(s.crit_s||0)+(s.crit_g||0):k==="shit"?(s.hit_s||0)+(s.hit_g||0):k==="def_"?(s.def||0):(s[k]||0)}
+function scoreStats(s,key,sl){const W=(LISTS._weights||{})[key];if(!W)return null;let v=0;for(const k in W.w)v+=statV(s,k)*W.w[k];
+ if(W.wd&&s.wdps){const[where,x]=W.wd;if(where==="mh_oh"&&(sl==="mainhand"||sl==="offhand"))v+=s.wdps*x*(sl==="mainhand"?1:.6);else if(where===sl)v+=s.wdps*x}return Math.round(v*10)/10}
+const EXTTXT=(()=>{try{return JSON.parse(localStorage.getItem("gearTracker.txt"))||{}}catch(e){return{}}})();function needText(id){if(!needText.q){needText.q=new Set}if(needText.q.has(id))return;needText.q.add(id);fetch("https://nether.wowhead.com/forever/tooltip/item/"+id).then(r=>r.json()).then(j=>{if(!j||!j.tooltip)return;const d=document.createElement("div");d.innerHTML=j.tooltip.replace(/<[^>]+>/g,m=>m+" ");EXTTXT[id]=d.textContent.replace(/\s+/g," ");try{localStorage.setItem("gearTracker.txt",JSON.stringify(EXTTXT))}catch(e){}render()}).catch(()=>{})}
+function textScore(id,sl){id=String(id);const t=TIPS[id];let txt=t&&t.l?t.l.map(x=>x[2]==="y"?"(0/0)":x[0]+" "+x[1]).join(" "):EXTTXT[id];
+ if(txt==null){if(Object.keys(TIPS).length)needText(id);return null}const v=scoreStats(statsFromText(txt),lkey("").replace(/__$/,""),sl==="offhand"?"mainhand":sl);return v>0?v:null}
 const has=(d,id)=>!!id&&((d.eq&&String(d.eq.id)===String(id))||(d.have||[]).includes(String(id)));
 function state(d){
  if(d.bis&&has(d,d.bis.id))return "bis";
@@ -337,7 +361,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130102").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130112").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -460,10 +484,10 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("tips.json?v=202612130102").then(r=>r.json()).then(j=>{TIPS=j}).catch(()=>{});
+fetch("tips.json?v=202612130112").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612130102").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612130112").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -486,6 +510,6 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 }
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 01:02 UTC</p>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 01:12 UTC</p>
 </body>
 </html>
