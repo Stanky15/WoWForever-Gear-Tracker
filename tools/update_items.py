@@ -4,6 +4,7 @@ import json,os,re,sys,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from parse import parse
+import sets as _sets
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P=os.path.join(ROOT,"items.json");items=json.load(open(P))
 FS={"head","neck","shoulder","back","chest","wrist","hands","waist","legs","feet","finger","trinket","ranged"}
@@ -16,6 +17,7 @@ def get(i):
     d=json.load(urllib.request.urlopen(req,timeout=20))
     return i,(d if "tooltip" in d else None)
   except Exception: return i,None
+SP=os.path.join(ROOT,"sets.json");sets=json.load(open(SP)) if os.path.exists(SP) else {"s":{},"i":{}}
 added=[]
 with ThreadPoolExecutor(4) as ex:
   for i,d in ex.map(get,[i for i in ids if i not in items]):
@@ -31,5 +33,10 @@ with ThreadPoolExecutor(4) as ex:
     m=re.search(r"Requires Level (\d+)",it["txt"])
     items[i]=[it["name"],it["icon"],it["q"] or 1,it["ilvl"],int(m.group(1)) if m else 1,slot,sub,it["classes"],it.get("fac","")]
     added.append(f"{i} {it['name']}")
+    r=_sets.parse(d["tooltip"])
+    if r:
+      sets["i"][i]=r[0]
+      if r[1]["b"]:sets["s"].setdefault(r[0],r[1])
 json.dump(items,open(P,"w"),separators=(",",":"))
+json.dump(sets,open(SP,"w"),separators=(",",":"),ensure_ascii=False)
 print(f"checked {len(ids)} IDs above {top}; added {len(added)}");print("\n".join(added))

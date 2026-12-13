@@ -94,7 +94,8 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;
 .boss>div:first-child{font-size:14px;font-weight:700;color:var(--mut)}
 .rank{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel2)}
 .rank.r1{background:var(--gold);color:#000}
-.tx small.t05{display:block;color:#c9b27a;white-space:normal}.t05 .ok{color:#6fd36f;font-weight:600}.t05box{padding:8px 10px;line-height:1.45}
+.t05box details{margin-top:6px}.t05box summary{cursor:pointer;font-weight:600}.t0list{list-style:none;margin:6px 0;padding:0}.t0list li{display:grid;grid-template-columns:1fr auto minmax(120px,40%);gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line);font-size:14px}.t0list li.done label span{text-decoration:line-through;opacity:.6}.t0list label{display:flex;gap:8px;align-items:center;cursor:pointer;min-width:0;margin:0;font-size:14px;color:var(--fg,inherit)}.t0list input[type=checkbox]{width:16px;height:16px;min-width:16px;margin:0;padding:0;flex:none;accent-color:#c9b27a}.t0list li>span:last-child{font-size:13px}
+.tx small.setn{display:block;color:#8fb3d9;white-space:normal}.tx small.t05{display:block;color:#c9b27a;white-space:normal}.t05 .ok{color:#6fd36f;font-weight:600}.t05box{padding:8px 10px;line-height:1.45}
 .box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:12px}
 .muted{color:var(--mut)}
 .empty{padding:40px 0;text-align:center}
@@ -178,7 +179,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130733").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130733"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130748").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130748"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -225,13 +226,24 @@ function statsFromText(txt){txt=txt.split(/\(\d\/\d\)/)[0];const s={},one=re=>{c
 function statV(s,k){return k==="crit"?(s.crit_m||0)+(s.crit_g||0):k==="hit"?(s.hit_m||0)+(s.hit_g||0):k==="scrit"?(s.crit_s||0)+(s.crit_g||0):k==="shit"?(s.hit_s||0)+(s.hit_g||0):k==="def_"?(s.def||0):(s[k]||0)}
 function scoreStats(s,W,sl){if(!W)return null;let v=0;for(const k in W.w)v+=statV(s,k)*W.w[k];
  if(W.wd&&s.wdps){const[where,x]=W.wd;if(where==="mh_oh"&&(sl==="mainhand"||sl==="offhand"))v+=s.wdps*x*(sl==="mainhand"?1:.6);else if(where===sl)v+=s.wdps*x}return Math.round(v*10)/10}
-const EXTTXT=(()=>{try{return JSON.parse(localStorage.getItem("gearTracker.txt"))||{}}catch(e){return{}}})();function needText(id){if(!needText.q){needText.q=new Set}if(needText.q.has(id))return;needText.q.add(id);fetch("https://nether.wowhead.com/forever/tooltip/item/"+id).then(r=>r.json()).then(j=>{if(!j||!j.tooltip)return;const d=document.createElement("div");d.innerHTML=j.tooltip.replace(/<[^>]+>/g,m=>m+" ");EXTTXT[id]=d.textContent.replace(/\s+/g," ");if(!TIPS[id])TIPS[id]=tipFromHtml(j);if(TIPWAIT&&TIPWAIT[0].dataset.tip===id&&TIPWAIT[0].isConnected){showTip(...TIPWAIT)}TIPWAIT=null;try{localStorage.setItem("gearTracker.txt",JSON.stringify(EXTTXT))}catch(e){}render()}).catch(()=>{})}
+const EXTTXT=(()=>{try{return JSON.parse(localStorage.getItem("gearTracker.txt"))||{}}catch(e){return{}}})();function needText(id){if(!needText.q){needText.q=new Set}if(needText.q.has(id))return;needText.q.add(id);fetch("https://nether.wowhead.com/forever/tooltip/item/"+id).then(r=>r.json()).then(j=>{if(!j||!j.tooltip)return;const d=document.createElement("div");d.innerHTML=j.tooltip.replace(/<[^>]+>/g,m=>m+" ");EXTTXT[id]=d.textContent.replace(/\s+/g," ");if(!TIPS[id])TIPS[id]=tipFromHtml(j);setFromHtml(id,j.tooltip);if(TIPWAIT&&TIPWAIT[0].dataset.tip===id&&TIPWAIT[0].isConnected){showTip(...TIPWAIT)}TIPWAIT=null;try{localStorage.setItem("gearTracker.txt",JSON.stringify(EXTTXT))}catch(e){}render()}).catch(()=>{})}
 const STMEMO={};function itemStats(id){id=String(id);if(STMEMO[id])return STMEMO[id];const t=TIPS[id];const txt=t&&t.l?t.l.map(x=>x[2]==="y"?"(0/0)":x[0]+" "+x[1]).join(" "):EXTTXT[id];
  if(txt==null){if(Object.keys(TIPS).length)needText(id);return null}return STMEMO[id]=statsFromText(txt)}
 const wkey=()=>lkey("").replace(/__$/,"");
 const defW=()=>(LISTS._weights||{})[wkey()]||null;
 function myW(){const c=charObj();return c&&c.weights&&c.weights[cur.spec]||null}
 function textScore(id,sl,W){const s=itemStats(id);if(!s)return null;const v=scoreStats(s,W||myW()||defW(),sl);return v>0?v:null}
+let SETS={s:{},i:{}};const SBMEMO={};
+function setBonusStats(t){return SBMEMO[t]??=statsFromText(t.replace(/Increases (Stamina|Intellect|Spirit|Strength|Agility) by (\d+)/g,"+$2 $1"))}
+function wornSets(ov){const C={},seen=new Set();for(const [sl] of SLOTS){let id=ov&&sl in ov?ov[sl]:(getSlot(sl).eq||{}).id;if(!id)continue;id=String(id);const st=SETS.i[id];if(!st||seen.has(id))continue;seen.add(id);C[st]=(C[st]||0)+1}return C}
+function setVal(C,W){let v=0;for(const st in C){const S=SETS.s[st];if(!S)continue;for(const[n,t]of S.b)if(C[st]>=n)v+=scoreStats(setBonusStats(t),W,"")||0}return v}
+function setGain(sl,it){const W=myW()||defW(),e=getSlot(sl).eq||{};if(!W||(!SETS.i[String(it.id)]&&!SETS.i[String(e.id)]))return 0;if(String(e.id)===String(it.id))return 0;
+ const ov={[sl]:String(it.id)};if(sl==="mainhand"&&it.two)ov.offhand="";return Math.round((setVal(wornSets(ov),W)-setVal(wornSets(),W))*10)/10}
+function setFromHtml(id,h){const m=h.match(/item-set=(-?\d+)[^>]*>([^<]+)<\/a>\s*\(0\/(\d+)\)/);if(!m)return;const st=m[1];SETS.i[String(id)]=st;if(SETS.s[st])return;
+ const b=[];for(const x of h.matchAll(/\((\d+)\) Set\s*:\s*([\s\S]*?)<\/span>/g))b.push([+x[1],x[2].replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/\s+/g," ").trim()]);
+ const n=document.createElement("textarea");n.innerHTML=m[2];SETS.s[st]={n:n.value,c:+m[3],b}}
+function setNote(sl,it,self){const st=SETS.i[String(it.id)],S=st&&SETS.s[st];if(!S)return "";const C=self?wornSets():wornSets({[sl]:String(it.id)}),n=C[st]||0,g=self?0:setGain(sl,it),nx=S.b.find(b=>b[0]>n),tx=nx&&(nx[1].length>70?nx[1].slice(0,68)+"…":nx[1]);
+ return `<small class="setn">${esc(S.n)} ${n}/${S.c}${self?" worn":" with this"}${g?` · set bonus ${g>0?"+":""}${g} included`:""}${nx?` · ${nx[0]} pieces: ${esc(tx)}`:""}</small>`}
 const has=(d,id)=>!!id&&((d.eq&&String(d.eq.id)===String(id))||(d.have||[]).includes(String(id)));
 function state(d){
  if(d.bis&&has(d,d.bis.id))return "bis";
@@ -249,7 +261,7 @@ function candVal(sl,it){
  if(sl==="offhand"){const m=getSlot("mainhand").eq||{};return m.two?null:(m.score||0)+it.score}
  return it.score;
 }
-function delta(sl,it){const a=candVal(sl,it),b=curVal(sl);if(a==null||b==null)return null;return Math.round(a-b)}
+function delta(sl,it){const a=candVal(sl,it),b=curVal(sl);if(a==null||b==null)return null;return Math.round(a-b+setGain(sl,it))}
 function link(it){const c=charObj()||{};const g=GAMES[c.game]||GAMES.forever;return it&&it.id?`https://www.wowhead.com/${g[1]?g[1]+"/":""}item=${encodeURIComponent(it.id)}`:""}
 const icHtml=(it,fb,st,sl)=>`<span class="ic ${it&&it.q?"q"+(+it.q):""}"${it&&it.id?` data-tip="${esc(it.id)}"${sl?` data-tsl="${sl}"`:""}`:""}><img alt="" src="${esc(ico(it&&it.icon?it.icon:"inventoryslot_"+fb))}" data-fb="inventoryslot_${esc(fb)}">${st?`<span class="st ${st}">${st==="bis"?"BiS":st==="pre"?"✓":"↑"}</span>`:""}</span>`;
 
@@ -291,18 +303,22 @@ function itemRow(sl,it,i,d,opt){
  const src=it.kind==="raid"||it.kind==="dungeon"?`${it.boss} · ${it.zone}`:it.boss;
  const right=opt.self?"":mine?`<span class="dl up">${wearing?"Wearing":"Have"}</span>`:dl==null?`<span class="dl dn">${it.score==null?"not scored":"—"}</span>`:`<span class="dl ${dl>0?"up":"dn"}">${dl>0?"+":""}${dl}</span>`;
  return `<div class="it">${opt.rank?`<span class="rank ${i===0?"r1":""}">${i+1}</span>`:""}${icHtml(it,EMPTY[sl],"",sl)}
- <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small>${it.t05&&!opt.self?t05Note(it,d):""}</span>
+ <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small>${it.t05&&!opt.self?t05Note(it,d):""}${setNote(sl,it,opt.self)}</span>
  ${right}${opt.check&&!wearing?`<button type="button" class="haveb" data-have="${esc(it.id)}" data-sl="${sl}" title="${mine?"Put this back on":"I have this. Equip it on my character sheet."}">${mine?"Equip":"Have it"}</button>${mine?`<button type="button" class="haveb" data-unhave="${esc(it.id)}" data-sl="${sl}" title="I don't have this" aria-label="I don't have this">✕</button>`:""}`:""}</div>`;
 }
 function t05Note(it,d){const t=it.t05,t0=t.t0&&(ITEM[t.t0]||itemInfo(t.t0)),own=t.t0&&(has(d,t.t0)||(d.eq&&String(d.eq.id)===String(t.t0)));
  return `<small class="t05">Turn in your Tier 0 ${esc(t.needs)}${t0&&t0.name?" ("+esc(t0.name)+")":""}${own?' <b class="ok">✓ you have it</b>':""}. 6 pieces: ${esc(t.b6)}.</small>`}
 function t05Box(){const P=[];for(const [sl] of SLOTS){const d=getSlot(sl),e=(d.preList||[]).find(x=>x.t05);if(e)P.push({sl,d,e})}
  if(P.length<8)return "";
- const got=P.filter(o=>has(o.d,o.e.id)||(o.d.eq&&String(o.d.eq.id)===String(o.e.id))),t0=P.filter(o=>o.e.t05.t0&&(has(o.d,o.e.t05.t0)||(o.d.eq&&String(o.d.eq.id)===String(o.e.t05.t0))));
- const left=P.filter(o=>!got.includes(o)),nx=left.length?Math.min(...left.map(o=>o.e.t05.stage)):0,nxs=left.filter(o=>o.e.t05.stage===nx);
+ const wears=(d,id)=>!!id&&d.eq&&String(d.eq.id)===String(id),got=o=>has(o.d,o.e.id),gotT0=o=>!!o.e.t05.t0&&has(o.d,o.e.t05.t0);
+ P.sort((x,y)=>x.e.t05.stage-y.e.t05.stage);
+ const done=P.filter(got),inhand=P.filter(o=>!got(o)&&gotT0(o)),left=P.filter(o=>!got(o)),nx=left.length?left[0].e.t05.stage:0,nxs=left.filter(o=>o.e.t05.stage===nx);
  const b=P[0].e.t05,ups=left.filter(o=>{const v=delta(o.sl,o.e);return v!=null&&v>0}).length;
- return `<div class="box t05box"><b>Tier 0.5 quest chain</b> <span class="muted">${got.length}/8 pieces · Tier 0 pieces in hand: ${t0.length}/8</span><br>
- <small>${nx?`Next: stage ${nx} (${esc(nxs[0].e.t05.quest)}) for your ${esc(nxs.map(o=>o.e.t05.needs).join(" and "))}. `:"Set complete. "}${ups} of the pieces you still need beat what you wear. The 6-piece bonus adds ${esc(b.b6)} (about ${esc(b.v6)} score), which the per-item numbers leave out.</small></div>`}
+ const rows=P.map(o=>{const t=o.e.t05,t0=t.t0&&(ITEM[t.t0]||itemInfo(t.t0))||{},g=got(o),h=gotT0(o),w=wears(o.d,t.t0);
+  return `<li class="${g?"done":""}"><label><input type="checkbox" data-t0="${esc(t.t0||"")}" data-sl="${o.sl}" ${g||h?"checked":""} ${g||w?"disabled":""} aria-label="I have ${esc(t0.name||"the Tier 0 "+t.needs)}"> <span>${esc(t0.name||"Tier 0 "+t.needs)}</span></label><span class="muted">stage ${t.stage}</span><span>${g?'<b class="ok">✓ '+esc(o.e.name)+"</b>":h?"ready to turn in":"still needed"}</span></li>`}).join("");
+ return `<div class="box t05box"><b>Tier 0.5 quest chain</b> <span class="muted">${done.length}/8 upgraded · ${inhand.length} Tier 0 piece${inhand.length===1?"":"s"} ready to turn in</span><br>
+ <small>${nx?`Next: stage ${nx} (${esc(nxs[0].e.t05.quest)}) for your ${esc(nxs.map(o=>o.e.t05.needs).join(" and "))}. `:"Set complete. "}${ups} of the pieces you still need beat what you wear. The 6-piece bonus adds ${esc(b.b6)} (about ${esc(b.v6)} score). Upgrade numbers count it once you'd reach 6.</small>
+ <details ${done.length<8?"open":""}><summary>Tier 0 check-off list</summary><ul class="t0list">${rows}</ul><small class="muted">Tick a Tier 0 piece when you get it. It's saved for every spec on this character. Mark a 0.5 piece with "Have it" once you've upgraded it.</small></details></div>`}
 function focus(){
  const sl=cur.slot,d=getSlot(sl),e=d.eq||{};
  return `<div class="hd"><h3>${LBL[sl]}</h3><button id="closeSlot">Back to farm list</button></div>
@@ -397,7 +413,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130733").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130748").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -478,6 +494,9 @@ const LOOKED={};async function lookupItems(ids){await loadItems().catch(()=>{});
  if(n)try{const o=JSON.parse(localStorage.getItem("gearTracker.items")||"{}");Object.assign(o,LOOKED);localStorage.setItem("gearTracker.items",JSON.stringify(o))}catch(e){}
  return n}
 document.addEventListener("click",e=>{const t=e.target.closest("button,input");if(!t)return;
+ if(t.dataset.t0!==undefined&&t.type==="checkbox"){const id=t.dataset.t0,sl=t.dataset.sl,on=t.checked,c=charObj();if(!id||!c)return;const keep=cur.spec;
+  for(const sp of c.specs||[keep]){cur.spec=sp;const d=getSlot(sl),h=new Set(d.have||[]);on?h.add(id):h.delete(id);saveSlot(sl,{...d,have:[...h]})}
+  cur.spec=keep;render();setStatus(on?"Marked as collected.":"Unmarked.");return}
  if(t.dataset.c){cur.char=t.dataset.c;cur.spec=null;cur.slot=null;try{location.hash=t.dataset.c}catch(x){}render()}
  else if(t.dataset.spec){cur.spec=t.dataset.spec;render()}
  else if(t.dataset.s){cur.slot=cur.slot===t.dataset.s?null:t.dataset.s;render()}
@@ -525,10 +544,11 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("tips.json?v=202612130733").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("sets.json?v=202612130748").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612130748").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612130733").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612130748").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -552,7 +572,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612130733";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 07:33 UTC</p>
+<script>(()=>{const B="202612130748";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 07:48 UTC</p>
 </body>
 </html>
