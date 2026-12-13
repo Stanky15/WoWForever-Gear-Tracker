@@ -177,7 +177,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130127").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130127"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130320").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130320"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -224,7 +224,7 @@ function statsFromText(txt){txt=txt.split(/\(\d\/\d\)/)[0];const s={},one=re=>{c
 function statV(s,k){return k==="crit"?(s.crit_m||0)+(s.crit_g||0):k==="hit"?(s.hit_m||0)+(s.hit_g||0):k==="scrit"?(s.crit_s||0)+(s.crit_g||0):k==="shit"?(s.hit_s||0)+(s.hit_g||0):k==="def_"?(s.def||0):(s[k]||0)}
 function scoreStats(s,W,sl){if(!W)return null;let v=0;for(const k in W.w)v+=statV(s,k)*W.w[k];
  if(W.wd&&s.wdps){const[where,x]=W.wd;if(where==="mh_oh"&&(sl==="mainhand"||sl==="offhand"))v+=s.wdps*x*(sl==="mainhand"?1:.6);else if(where===sl)v+=s.wdps*x}return Math.round(v*10)/10}
-const EXTTXT=(()=>{try{return JSON.parse(localStorage.getItem("gearTracker.txt"))||{}}catch(e){return{}}})();function needText(id){if(!needText.q){needText.q=new Set}if(needText.q.has(id))return;needText.q.add(id);fetch("https://nether.wowhead.com/forever/tooltip/item/"+id).then(r=>r.json()).then(j=>{if(!j||!j.tooltip)return;const d=document.createElement("div");d.innerHTML=j.tooltip.replace(/<[^>]+>/g,m=>m+" ");EXTTXT[id]=d.textContent.replace(/\s+/g," ");try{localStorage.setItem("gearTracker.txt",JSON.stringify(EXTTXT))}catch(e){}render()}).catch(()=>{})}
+const EXTTXT=(()=>{try{return JSON.parse(localStorage.getItem("gearTracker.txt"))||{}}catch(e){return{}}})();function needText(id){if(!needText.q){needText.q=new Set}if(needText.q.has(id))return;needText.q.add(id);fetch("https://nether.wowhead.com/forever/tooltip/item/"+id).then(r=>r.json()).then(j=>{if(!j||!j.tooltip)return;const d=document.createElement("div");d.innerHTML=j.tooltip.replace(/<[^>]+>/g,m=>m+" ");EXTTXT[id]=d.textContent.replace(/\s+/g," ");if(!TIPS[id])TIPS[id]=tipFromHtml(j);if(TIPWAIT&&TIPWAIT[0].dataset.tip===id&&TIPWAIT[0].isConnected){showTip(...TIPWAIT)}TIPWAIT=null;try{localStorage.setItem("gearTracker.txt",JSON.stringify(EXTTXT))}catch(e){}render()}).catch(()=>{})}
 const STMEMO={};function itemStats(id){id=String(id);if(STMEMO[id])return STMEMO[id];const t=TIPS[id];const txt=t&&t.l?t.l.map(x=>x[2]==="y"?"(0/0)":x[0]+" "+x[1]).join(" "):EXTTXT[id];
  if(txt==null){if(Object.keys(TIPS).length)needText(id);return null}return STMEMO[id]=statsFromText(txt)}
 const wkey=()=>lkey("").replace(/__$/,"");
@@ -387,7 +387,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130127").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130320").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -496,25 +496,29 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
 });
 
 /* tooltips */
+let TIPWAIT=null;
+function tipFromHtml(j){const lines=[];for(let seg of j.tooltip.split(/<br\s*\/?>|<\/tr>|<\/table>|<\/div>|<\/td><th>/)){const tx=seg.replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim();
+  if(!tx||tx===j.name||/^Sell Price/.test(tx))continue;const c=/^(Equip|Use|Chance on hit):/.test(tx)?"2":/^\(\d\) Set/.test(tx)?"0":/^Dropped by/.test(tx)?"g":"";lines.push([tx,"",c])}
+ return{n:j.name,q:j.quality,l:lines}}
 const tip=$("#tip");
 function showTip(el,x,y){
- const id=el.dataset.tip,t=TIPS[id];if(!t){tip.style.display="none";return}
+ const id=el.dataset.tip,t=TIPS[id];if(!t){tip.style.display="none";if(Object.keys(TIPS).length){TIPWAIT=[el,x,y];needText(id)}return}
  const sl=el.dataset.tsl;let gain="";
  if(sl){const it=[...(getSlot(sl).preList||[]),...(getSlot(sl).raidList||[])].find(e=>String(e.id)===id);const dl=it&&delta(sl,it);if(dl!=null)gain=`<div class="gain">${dl>0?"Upgrade: +"+dl:dl===0?"Same as equipped":"Downgrade: "+dl} vs. what you wear</div>`}
  tip.innerHTML=`<div class="nm q${+t.q||1}">${esc(t.n)}</div>`+t.l.map(([l,r,c])=>`<div class="r c${esc(c)}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("")+gain;
  tip.style.display="block";moveTip(x,y);
 }
 function moveTip(x,y){const w=tip.offsetWidth,h=tip.offsetHeight;let L=x+16,T=y+16;if(L+w>innerWidth-8)L=x-w-16;if(T+h>innerHeight-8)T=Math.max(8,innerHeight-h-8);tip.style.left=Math.max(8,L)+"px";tip.style.top=T+"px"}
-document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]")||e.target.closest(".slot")?.querySelector("[data-tip]");el?showTip(el,e.clientX,e.clientY):tip.style.display="none"});
+document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]")||e.target.closest(".slot,.it")?.querySelector("[data-tip]");el?showTip(el,e.clientX,e.clientY):tip.style.display="none"});
 document.addEventListener("mousemove",e=>{if(tip.style.display==="block")moveTip(e.clientX,e.clientY)});
 document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.target.querySelector("[data-tip]");if(el){const r=el.getBoundingClientRect();showTip(el,r.right,r.top)}else tip.style.display="none"});
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("tips.json?v=202612130127").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612130320").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612130127").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612130320").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -537,6 +541,6 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 }
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 01:27 UTC</p>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 03:20 UTC</p>
 </body>
 </html>
