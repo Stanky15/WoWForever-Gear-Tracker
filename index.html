@@ -106,6 +106,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .aco{display:flex;gap:8px;align-items:center;padding:5px 8px;cursor:pointer}.aco.on,.aco:hover{background:#2a2114}.aco img{width:28px;height:28px;border-radius:5px;border:1px solid #6e5128;flex:none}
 .aco span{display:flex;flex-direction:column;min-width:0}.aco b{font-size:14px}.aco small{color:#a99b84;font-size:12px}
 .aco .q1{color:#fff}.aco .q2{color:#1eff00}.aco .q3{color:#0070dd}.aco .q4{color:#a335ee}.aco .q5{color:#ff8000}.aco .q0{color:#9d9d9d}
+.wgrid{display:grid;gap:6px;margin:8px 0}.wrow{display:grid;grid-template-columns:1fr 90px 70px;gap:8px;align-items:center;margin:0}.wrow input{min-height:32px}.wrow small{font-size:12px}
 .delrow{display:flex;align-items:center;gap:10px;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}#cfDel{color:#b3261e;border-color:#b3261e}#cfDel[data-arm]{background:#b3261e;color:#fff}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .note{font-size:13px;color:var(--mut)}
@@ -123,7 +124,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .sheet .slot[aria-pressed=true]{background:#ffd10014;border-color:#ffd100}
 .sheet .sl-t small{color:#a99f88}
 .sheet .ic{border-color:#4a4a4a;box-shadow:0 0 0 1px #000,inset 0 0 6px #000}
-.sheet .tabs button,.sheet #editChar{background:#2a2418;border-color:#7a5a2e;color:#e8e2d0}
+.sheet .tabs button,.sheet #editChar,.sheet #editW{background:#2a2418;border-color:#7a5a2e;color:#e8e2d0}
 .sheet .tabs button[aria-pressed=true]{background:#7a5a2e;border-color:#d4af6a;color:#fff}
 .sheet .center{background:radial-gradient(circle at 50% 30%,#d4af6a30,transparent 62%)}
 .sheet .center .spec{width:96px;height:96px;border-radius:50%;border:3px solid #d4af6a;box-shadow:0 0 30px #d4af6a66,0 0 0 2px #3a2a14;margin-top:6px}
@@ -176,7 +177,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130112").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130112"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130127").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130127"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -194,8 +195,13 @@ function getSlot(sl){const k=sid(cur.char,cur.spec,sl),b=LISTS[lkey(sl)]||LISTS[
  if(b.preList){o.preList=b.preList.filter(ok);o.raidList=(b.raidList||[]).filter(ok);
   const t=l=>l.length?l[Math.min(idx,l.length-1)]:undefined;o.pre=t(o.preList);o.bis=t(o.raidList);if(!o.pre)delete o.pre;if(!o.bis)delete o.bis}
  if(o.eq&&o.eq.id&&(!o.eq.icon||!o.eq.name)){const m=itemInfo(o.eq.id);if(m)o.eq={...m,...o.eq,icon:o.eq.icon||m.icon,name:o.eq.name||m.name,q:o.eq.q||m.q,ilvl:o.eq.ilvl||m.ilvl}}
- if(o.eq&&o.eq.id){const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{},v=S[String(o.eq.id)];
-  o.eq={...o.eq};if(v!=null)o.eq.score=v;else{const x=textScore(o.eq.id,sl.replace(/[12]$/,""));if(x!=null)o.eq.score=x}
+ const base=sl.replace(/[12]$/,""),mw=myW();
+ if(mw&&b.preList){const rs=l=>l.map(e=>({...e,score:textScore(e.id,base,mw)}));o.preList=rs(o.preList);o.raidList=rs(o.raidList).sort((a,b)=>(b.score||0)-(a.score||0));
+  const t=l=>l.length?l[Math.min(idx,l.length-1)]:undefined;o.pre=t(o.preList);o.bis=t(o.raidList);if(!o.pre)delete o.pre;if(!o.bis)delete o.bis}
+ if(o.eq&&o.eq.id){const S=(LISTS._scores||{})[wkey()]||{},v=S[String(o.eq.id)];o.eq={...o.eq};
+  if(mw)o.eq.score=textScore(o.eq.id,base,mw);
+  else if(base==="offhand"&&itemStats(o.eq.id)&&itemStats(o.eq.id).wdps){o.eq.score=textScore(o.eq.id,"offhand")}
+  else if(v!=null)o.eq.score=v;else{const x=textScore(o.eq.id,base==="offhand"?"mainhand":base);if(x!=null)o.eq.score=x}
   if(o.eq.two==null&&TWO.has(String(o.eq.id)))o.eq.two=true}
  return o}
 // --- score any item from its tooltip text with the spec's stat weights (same rules as the list builder)
@@ -216,11 +222,15 @@ function statsFromText(txt){txt=txt.split(/\(\d\/\d\)/)[0];const s={},one=re=>{c
  for(const c of ["Fire","Frost","Arcane","Nature","Holy"])s[c.toLowerCase()]=ff(new RegExp("(?:damage done by "+c+" spells and effects by up to|"+c.toLowerCase()+" spell and effect damage by up to) (\\d+)","g"));
  s.skill=ff(/Increased (?:Swords|Daggers|Maces|Axes|Two-handed \w+|Bows|Guns|Crossbows|Fist Weapons) \+ ?(\d+)/g);return s}
 function statV(s,k){return k==="crit"?(s.crit_m||0)+(s.crit_g||0):k==="hit"?(s.hit_m||0)+(s.hit_g||0):k==="scrit"?(s.crit_s||0)+(s.crit_g||0):k==="shit"?(s.hit_s||0)+(s.hit_g||0):k==="def_"?(s.def||0):(s[k]||0)}
-function scoreStats(s,key,sl){const W=(LISTS._weights||{})[key];if(!W)return null;let v=0;for(const k in W.w)v+=statV(s,k)*W.w[k];
+function scoreStats(s,W,sl){if(!W)return null;let v=0;for(const k in W.w)v+=statV(s,k)*W.w[k];
  if(W.wd&&s.wdps){const[where,x]=W.wd;if(where==="mh_oh"&&(sl==="mainhand"||sl==="offhand"))v+=s.wdps*x*(sl==="mainhand"?1:.6);else if(where===sl)v+=s.wdps*x}return Math.round(v*10)/10}
 const EXTTXT=(()=>{try{return JSON.parse(localStorage.getItem("gearTracker.txt"))||{}}catch(e){return{}}})();function needText(id){if(!needText.q){needText.q=new Set}if(needText.q.has(id))return;needText.q.add(id);fetch("https://nether.wowhead.com/forever/tooltip/item/"+id).then(r=>r.json()).then(j=>{if(!j||!j.tooltip)return;const d=document.createElement("div");d.innerHTML=j.tooltip.replace(/<[^>]+>/g,m=>m+" ");EXTTXT[id]=d.textContent.replace(/\s+/g," ");try{localStorage.setItem("gearTracker.txt",JSON.stringify(EXTTXT))}catch(e){}render()}).catch(()=>{})}
-function textScore(id,sl){id=String(id);const t=TIPS[id];let txt=t&&t.l?t.l.map(x=>x[2]==="y"?"(0/0)":x[0]+" "+x[1]).join(" "):EXTTXT[id];
- if(txt==null){if(Object.keys(TIPS).length)needText(id);return null}const v=scoreStats(statsFromText(txt),lkey("").replace(/__$/,""),sl==="offhand"?"mainhand":sl);return v>0?v:null}
+const STMEMO={};function itemStats(id){id=String(id);if(STMEMO[id])return STMEMO[id];const t=TIPS[id];const txt=t&&t.l?t.l.map(x=>x[2]==="y"?"(0/0)":x[0]+" "+x[1]).join(" "):EXTTXT[id];
+ if(txt==null){if(Object.keys(TIPS).length)needText(id);return null}return STMEMO[id]=statsFromText(txt)}
+const wkey=()=>lkey("").replace(/__$/,"");
+const defW=()=>(LISTS._weights||{})[wkey()]||null;
+function myW(){const c=charObj();return c&&c.weights&&c.weights[cur.spec]||null}
+function textScore(id,sl,W){const s=itemStats(id);if(!s)return null;const v=scoreStats(s,W||myW()||defW(),sl);return v>0?v:null}
 const has=(d,id)=>!!id&&((d.eq&&String(d.eq.id)===String(id))||(d.have||[]).includes(String(id)));
 function state(d){
  if(d.bis&&has(d,d.bis.id))return "bis";
@@ -266,6 +276,7 @@ function render(){{const c=charObj()||{};LBL.ranged={Priest:"Wand",Mage:"Wand",W
    <div class="meter">Pre-raid BiS or better: <b>${nPre}</b> of ${nT}<div class="bar"><i style="width:${nPre/nT*100}%;background:var(--ok)"></i></div></div>
    <div class="meter">Raid BiS: <b>${nBis}</b> of ${nT}<div class="bar"><i style="width:${nBis/nT*100}%;background:var(--gold)"></i></div></div>
    <button id="editChar" style="min-height:30px;padding:2px 10px;font-size:13px">Edit character</button>
+   <button id="editW" style="min-height:30px;padding:2px 10px;font-size:13px">Edit weights${myW()?" (custom)":""}</button>
   </div>
   <div class="col right">${RIGHT.map(slotBtn).join("")}</div>
   <div class="weps">${BOT.map(slotBtn).join("")}</div>
@@ -323,6 +334,21 @@ const dlg=$("#dlg"),form=$("#dlgForm");let onSave=null;
 function open(html,fn){form.innerHTML=html+`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="dCancel">Cancel</button><button class="pri" value="ok">Save</button></div>`;onSave=fn;form.onchange=form.onclick=null;dlg.showModal()}
 form.addEventListener("submit",e=>{e.preventDefault();if(onSave&&onSave(new FormData(form))===false)return;dlg.close()});
 form.addEventListener("click",e=>{if(e.target.id==="dCancel")dlg.close()});
+const WLBL={str:"Strength",agi:"Agility",sta:"Stamina",int:"Intellect",spi:"Spirit",ap:"Attack Power",rap:"Ranged Attack Power",fap:"Attack Power in Cat form",crit:"+1% Crit",hit:"+1% Hit",skill:"+1 Weapon skill",heal:"Healing",sp:"Spell damage",shadow:"Shadow damage",fire:"Fire damage",frost:"Frost damage",arcane:"Arcane damage",nature:"Nature damage",holy:"Holy damage",mp5:"Mana per 5 sec",scrit:"+1% Spell crit",shit:"+1% Spell hit",def_:"Defense",armor:"Armor",dodge:"+1% Dodge",parry:"+1% Parry",block:"+1% Block",bv:"Block value"};
+const WEXTRA={phys:["str","agi","sta","ap","crit","hit","skill"],cast:["int","spi","sta","sp","heal","mp5","scrit","shit"]};
+function weightsForm(){const c=charObj();if(!c)return;const D=defW();if(!D){setStatus("No recommended weights for this spec yet.");return}
+ const cur0=myW()||D,keys=[...new Set([...Object.keys(D.w),...Object.keys(cur0.w)])];
+ const row=(k,v,dv)=>`<label class="wrow"><span>${esc(WLBL[k]||k)}</span><input name="w_${k}" type="number" step="0.01" inputmode="decimal" value="${v??0}"><small class="muted">rec. ${dv??0}</small></label>`;
+ open(`<h3>Stat weights · ${esc(cur.spec)} ${esc(c.cls)}</h3><p class="note">Points an item gets per 1 of each stat, with 1 Attack Power or 1 Spell damage as the usual baseline. These change scores, upgrades and the farm list for ${esc(c.name)} only. Recommended values are my theorycrafting estimates.</p>
+ <div class="wgrid">${keys.map(k=>row(k,cur0.w[k],D.w[k])).join("")}${D.wd?row("wd",cur0.wd?cur0.wd[1]:D.wd[1],D.wd[1]).replace(esc("wd"),"Weapon DPS ("+(D.wd[0]==="mh_oh"?"main hand; off hand counts 60%":D.wd[0].replace("mainhand","main hand"))+")"):""}</div>
+ ${myW()?`<div class="delrow"><button type="button" id="wReset">Reset to recommended</button><span class="note">Custom weights are in use.</span></div>`:""}`,fd=>{
+  const w={};for(const k of keys){const v=parseFloat(fd.get("w_"+k));if(isFinite(v)&&v!==0)w[k]=v}
+  const o={w};if(D.wd){const v=parseFloat(fd.get("w_wd"));o.wd=[D.wd[0],isFinite(v)?v:0]}
+  const same=JSON.stringify(o.w)===JSON.stringify(Object.fromEntries(Object.entries(D.w).filter(([,v])=>v!==0)))&&(!D.wd||o.wd[1]===D.wd[1]);
+  const W={...(c.weights||{})};if(same)delete W[cur.spec];else W[cur.spec]=o;
+  save("characters/"+c.id,{...c,weights:W});setStatus(same?"Using recommended weights.":"Custom weights saved for "+cur.spec+".")});
+ form.onclick=e=>{if(e.target.id==="wReset"){const W={...(c.weights||{})};delete W[cur.spec];save("characters/"+c.id,{...c,weights:W});dlg.close();setStatus("Back to recommended weights.")}};
+}
 function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever",realm:"PvP",race:"Troll",faction:"Horde"};
  const fac=RACES[c.faction]?c.faction:"Horde";
  const opt=(v,sel)=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(v)}</option>`;
@@ -361,7 +387,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130112").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130127").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -464,6 +490,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  else if(t.id==="closeSlot"){cur.slot=null;render()}
  else if(t.id==="addChar"||t.id==="addChar2")charForm();
  else if(t.id==="editChar")charForm(charObj());
+ else if(t.id==="editW")weightsForm();
  else if(t.id==="editSlot")slotForm();
  else if(t.id==="imp"){if(charObj())importForm()}
 });
@@ -484,10 +511,10 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("tips.json?v=202612130112").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612130127").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612130112").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612130127").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -510,6 +537,6 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 }
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 01:12 UTC</p>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 01:27 UTC</p>
 </body>
 </html>
