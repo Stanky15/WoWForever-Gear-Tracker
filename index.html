@@ -179,7 +179,7 @@ document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")
 let ICONS={};function loadSprite(n){return fetch(n+".json").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
+const NPRE=4,NRAID=8;let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
 try{const h=location.hash.slice(1);if(h)cur.char=h}catch(e){}
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&!t.dataset.f){t.dataset.f=1;t.src=ico(t.dataset.fb||"inventoryslot_trinket")}},true);
 
@@ -250,7 +250,8 @@ function render(){{const c=charObj()||{};LBL.ranged={Priest:"Wand",Mage:"Wand",W
  </main>`;
 }
 function itemRow(sl,it,i,d,opt){
- const dl=delta(sl,it),l=link(it),mine=has(d,it.id),wearing=d.eq&&String(d.eq.id)===String(it.id);
+ const pr=/[12]$/.test(sl)?getSlot(sl.slice(0,-1)+(sl.endsWith("1")?"2":"1")):null,inPair=!!(pr&&pr.eq&&String(pr.eq.id)===String(it.id));
+ const dl=delta(sl,it),l=link(it),mine=has(d,it.id)||inPair,wearing=(d.eq&&String(d.eq.id)===String(it.id))||inPair;
  const src=it.kind==="raid"||it.kind==="dungeon"?`${it.boss} · ${it.zone}`:it.boss;
  const right=opt.self?"":mine?`<span class="dl up">${wearing?"Wearing":"Have"}</span>`:dl==null?`<span class="dl dn">${it.score==null?"not scored":"—"}</span>`:`<span class="dl ${dl>0?"up":"dn"}">${dl>0?"+":""}${dl}</span>`;
  return `<div class="it">${opt.rank?`<span class="rank ${i===0?"r1":""}">${i+1}</span>`:""}${icHtml(it,EMPTY[sl],"",sl)}
@@ -262,15 +263,15 @@ function focus(){
  return `<div class="hd"><h3>${LBL[sl]}</h3><button id="closeSlot">Back to farm list</button></div>
  <div class="box">${e.id?itemRow(sl,{...e,kind:"",boss:"Equipped now"},0,d,{self:1}):`<p class="muted">Nothing equipped${d.note?". "+esc(d.note):""}</p>`}</div>
  <h4 style="margin:0">Pre-raid contenders</h4><p class="sub">Ranked by the community BiS guides. The number is the gain over what you wear now.</p>
- ${(d.preList||[]).slice(0,4).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
+ ${(d.preList||[]).slice(0,NPRE).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
  <h4 style="margin:12px 0 0">Raid contenders <span class="muted" style="font-weight:400">(provisional)</span></h4><p class="sub">Ranked by stat score until raid BiS guides are published.</p>
- ${(d.raidList||[]).slice(0,8).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
+ ${(d.raidList||[]).slice(0,NRAID).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
  <div class="row" style="margin-top:10px"><button id="editSlot">Edit equipped item</button></div>`;
 }
 function farm(){
  const mode=cur.farm,G={};let n=0;
  for(const [sl] of SLOTS){
-  const d=getSlot(sl),list=mode==="pre"?(d.preList||[]).slice(0,4):(d.raidList||[]).slice(0,4);
+  const d=getSlot(sl),list=mode==="pre"?(d.preList||[]).slice(0,NPRE):(d.raidList||[]).slice(0,NRAID);
   const pair=/[12]$/.test(sl)?getSlot(sl.slice(0,-1)+(sl.endsWith("1")?"2":"1")):null;
   for(const it of list){
    if(has(d,it.id)||(pair&&has(pair,it.id)))continue;
