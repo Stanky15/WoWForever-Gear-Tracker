@@ -94,6 +94,7 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;
 .boss>div:first-child{font-size:14px;font-weight:700;color:var(--mut)}
 .rank{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel2)}
 .rank.r1{background:var(--gold);color:#000}
+.tx small.t05{display:block;color:#c9b27a;white-space:normal}.t05 .ok{color:#6fd36f;font-weight:600}.t05box{padding:8px 10px;line-height:1.45}
 .box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:12px}
 .muted{color:var(--mut)}
 .empty{padding:40px 0;text-align:center}
@@ -177,10 +178,10 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130515").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130515"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130733").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130733"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const NPRE=4,NRAID=8;let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
+const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
 try{const h=location.hash.slice(1);if(h)cur.char=h}catch(e){}
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&!t.dataset.f){t.dataset.f=1;t.src=ico(t.dataset.fb||"inventoryslot_trinket")}},true);
 
@@ -290,15 +291,24 @@ function itemRow(sl,it,i,d,opt){
  const src=it.kind==="raid"||it.kind==="dungeon"?`${it.boss} · ${it.zone}`:it.boss;
  const right=opt.self?"":mine?`<span class="dl up">${wearing?"Wearing":"Have"}</span>`:dl==null?`<span class="dl dn">${it.score==null?"not scored":"—"}</span>`:`<span class="dl ${dl>0?"up":"dn"}">${dl>0?"+":""}${dl}</span>`;
  return `<div class="it">${opt.rank?`<span class="rank ${i===0?"r1":""}">${i+1}</span>`:""}${icHtml(it,EMPTY[sl],"",sl)}
- <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small></span>
+ <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small>${it.t05&&!opt.self?t05Note(it,d):""}</span>
  ${right}${opt.check&&!wearing?`<button type="button" class="haveb" data-have="${esc(it.id)}" data-sl="${sl}" title="${mine?"Put this back on":"I have this. Equip it on my character sheet."}">${mine?"Equip":"Have it"}</button>${mine?`<button type="button" class="haveb" data-unhave="${esc(it.id)}" data-sl="${sl}" title="I don't have this" aria-label="I don't have this">✕</button>`:""}`:""}</div>`;
 }
+function t05Note(it,d){const t=it.t05,t0=t.t0&&(ITEM[t.t0]||itemInfo(t.t0)),own=t.t0&&(has(d,t.t0)||(d.eq&&String(d.eq.id)===String(t.t0)));
+ return `<small class="t05">Turn in your Tier 0 ${esc(t.needs)}${t0&&t0.name?" ("+esc(t0.name)+")":""}${own?' <b class="ok">✓ you have it</b>':""}. 6 pieces: ${esc(t.b6)}.</small>`}
+function t05Box(){const P=[];for(const [sl] of SLOTS){const d=getSlot(sl),e=(d.preList||[]).find(x=>x.t05);if(e)P.push({sl,d,e})}
+ if(P.length<8)return "";
+ const got=P.filter(o=>has(o.d,o.e.id)||(o.d.eq&&String(o.d.eq.id)===String(o.e.id))),t0=P.filter(o=>o.e.t05.t0&&(has(o.d,o.e.t05.t0)||(o.d.eq&&String(o.d.eq.id)===String(o.e.t05.t0))));
+ const left=P.filter(o=>!got.includes(o)),nx=left.length?Math.min(...left.map(o=>o.e.t05.stage)):0,nxs=left.filter(o=>o.e.t05.stage===nx);
+ const b=P[0].e.t05,ups=left.filter(o=>{const v=delta(o.sl,o.e);return v!=null&&v>0}).length;
+ return `<div class="box t05box"><b>Tier 0.5 quest chain</b> <span class="muted">${got.length}/8 pieces · Tier 0 pieces in hand: ${t0.length}/8</span><br>
+ <small>${nx?`Next: stage ${nx} (${esc(nxs[0].e.t05.quest)}) for your ${esc(nxs.map(o=>o.e.t05.needs).join(" and "))}. `:"Set complete. "}${ups} of the pieces you still need beat what you wear. The 6-piece bonus adds ${esc(b.b6)} (about ${esc(b.v6)} score), which the per-item numbers leave out.</small></div>`}
 function focus(){
  const sl=cur.slot,d=getSlot(sl),e=d.eq||{};
  return `<div class="hd"><h3>${LBL[sl]}</h3><button id="closeSlot">Back to farm list</button></div>
  <div class="box">${e.id?itemRow(sl,{...e,kind:"",boss:"Equipped now"},0,d,{self:1}):`<p class="muted">Nothing equipped${d.note?". "+esc(d.note):""}</p>`}</div>
  <h4 style="margin:0">Pre-raid contenders</h4><p class="sub">Ranked by the community BiS guides. The number is the gain over what you wear now.</p>
- ${(d.preList||[]).slice(0,NPRE).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
+ ${preTop(d).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
  <h4 style="margin:12px 0 0">Raid contenders <span class="muted" style="font-weight:400">(provisional)</span></h4><p class="sub">Ranked by stat score until raid BiS guides are published.</p>
  ${(d.raidList||[]).slice(0,NRAID).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
  <div class="row" style="margin-top:10px"><button id="editSlot">Edit equipped item</button></div>`;
@@ -306,13 +316,13 @@ function focus(){
 function farm(){
  const mode=cur.farm,G={};let n=0;
  for(const [sl] of SLOTS){
-  const d=getSlot(sl),list=mode==="pre"?(d.preList||[]).slice(0,NPRE):(d.raidList||[]).slice(0,NRAID);
+  const d=getSlot(sl),list=mode==="pre"?preTop(d):(d.raidList||[]).slice(0,NRAID);
   const pair=/[12]$/.test(sl)?getSlot(sl.slice(0,-1)+(sl.endsWith("1")?"2":"1")):null;
   for(const it of list){
    if(has(d,it.id)||(pair&&has(pair,it.id)))continue;
    const dl=delta(sl,it);if(dl==null||dl<=0)continue;
    const inst=it.kind==="dungeon"||it.kind==="raid";
-   const k=inst?it.zone:KIND[it.kind]||"Other",b=inst?it.boss:"";
+   const t5=!!it.t05,k=t5?"Tier 0.5 quest chain":inst?it.zone:KIND[it.kind]||"Other",b=inst||t5?it.boss:"";
    const g=G[k]??={name:k,inst,bosses:{}};
    const B=g.bosses[b]??={};
    if(!B[it.id]||B[it.id].dl<dl)B[it.id]={it,sl,dl,d};
@@ -324,10 +334,10 @@ function farm(){
  const order=z?[G[z]]:all;
  const chips=all.length>1?`<div class="zones" role="group" aria-label="Instance">${[["","All",n],...all.map(g=>[g.name,g.name,g.n])].map(([k,l,c])=>`<button data-zone="${esc(k)}" aria-pressed="${k===(z||"")}">${esc(l)}<b>${c}</b></button>`).join("")}</div>`:"";
  const body=order.map(g=>`<div class="grp"><h4><span>${esc(g.name)}</span><span class="muted">${g.n} upgrade${g.n>1?"s":""}</span></h4>${
-  Object.entries(g.bosses).sort((a,b)=>Object.keys(b[1]).length-Object.keys(a[1]).length).map(([b,items])=>`<div class="boss">${b?`<div>${esc(b)}</div>`:""}${Object.values(items).sort((x,y)=>y.dl-x.dl).map(o=>itemRow(o.sl,o.it,0,o.d,{slotName:1})).join("")}</div>`).join("")}</div>`).join("");
+  Object.entries(g.bosses).sort((a,b)=>g.name==="Tier 0.5 quest chain"?a[0].localeCompare(b[0]):Object.keys(b[1]).length-Object.keys(a[1]).length).map(([b,items])=>`<div class="boss">${b?`<div>${esc(b)}</div>`:""}${Object.values(items).sort((x,y)=>y.dl-x.dl).map(o=>itemRow(o.sl,o.it,0,o.d,{slotName:1})).join("")}</div>`).join("")}</div>`).join("");
  return `<div class="hd"><h3>Where to farm</h3></div>
  <div class="seg" role="group" aria-label="List"><button data-farm="pre" aria-pressed="${mode==="pre"}">Pre-raid</button><button data-farm="raid" aria-pressed="${mode==="raid"}">Raid</button></div>
- <p class="sub">${n?`${n} upgrades for ${esc(cur.spec)}, grouped by ${mode==="pre"?"dungeon and boss":"raid and boss"}. Pick where you're heading to focus the list. Click a slot to compare its top contenders.`:"Nothing left to farm here for this spec."}</p>${chips}${body}`;
+ <p class="sub">${n?`${n} upgrades for ${esc(cur.spec)}, grouped by ${mode==="pre"?"dungeon and boss":"raid and boss"}. Pick where you're heading to focus the list. Click a slot to compare its top contenders.`:"Nothing left to farm here for this spec."}</p>${mode==="pre"?t05Box():""}${chips}${body}`;
 }
 
 const dlg=$("#dlg"),form=$("#dlgForm");let onSave=null;
@@ -387,7 +397,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130515").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130733").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -515,10 +525,10 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("tips.json?v=202612130515").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612130733").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612130515").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612130733").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -542,7 +552,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612130515";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 05:15 UTC</p>
+<script>(()=>{const B="202612130733";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 07:33 UTC</p>
 </body>
 </html>
