@@ -1,5 +1,5 @@
 // ---- Warcraft Logs import (web version only; inserted by make_site.py)
-const WCL={id:"01a273a9-a29a-709c-8f65-683b631fb3f4",site:"https://forever.warcraftlogs.com",redirect:location.origin+location.pathname};
+const WCL={id:"01a273ab-fbf8-73d6-86c8-00cfb7b2afb9",site:"https://forever.warcraftlogs.com",redirect:location.origin+location.pathname};
 WCL.auth=WCL.site+"/oauth/authorize";WCL.token=WCL.site+"/oauth/token";WCL.api=WCL.site+"/api/v2/user";
 const WSLUG={Normal:"normal",PvP:"pvp",Roleplay:"rp","RP-PvP":"rppvp",Hardcore:"hardcore"};
 // Warcraft Logs gear order -> tracker slots (3 shirt and 18 tabard are skipped)
