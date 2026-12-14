@@ -6,7 +6,8 @@ and keep news.json (the "What's new" list) up to date.
   items.json, tips.json and sets.json; endgame ones also get a "new" entry in news.json.
 - Hotfixes: re-reads the tooltips of the items in tips.json, a third of them per
   run (so each item is checked every few hours). A change in name, item level,
-  stats or effects gets a "fix" entry listing the old and new lines.
+  stats or effects gets a "fix" entry listing the old and new lines, and fixes.json
+  keeps each item's latest hotfix with its full previous tooltip for comparing.
 - When anything changed, bumps the build number so open pages reload."""
 import json,os,re,sys,time,urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,7 @@ def load(n,d):
   try:return json.load(open(J(n)))
   except FileNotFoundError:return d
 items=load("items.json",{});tips=load("tips.json",{});sets=load("sets.json",{"s":{},"i":{}})
-news=load("news.json",{"items":[]})
+news=load("news.json",{"items":[]});fixes=load("fixes.json",{})
 FS={"head","neck","shoulder","back","chest","wrist","hands","waist","legs","feet","finger","trinket","ranged"}
 SLOTNAME={"1h":"One-hand","2h":"Two-hand","mh":"Main hand","oh":"Off hand","held":"Held in off-hand","shield":"Shield"}
 SCAN=int(os.environ.get("SCAN","600"));PARTS=int(os.environ.get("PARTS","3"));KEEP=30
@@ -80,7 +81,7 @@ for i,d in fetch([i for i in ids if i not in items]):
   if (r[4]>=50 or r[3]>=55) and r[0] not in names:fresh.append(entry("new",i,r))
 # 2. Hotfixes to known items, one slice per run
 known=sorted(tips,key=int);part=int(time.time()//3600)%PARTS
-fixes=0
+nfix=0
 for i,d in fetch(known[part::PARTS]):
   if not d:continue
   old=tips[i];new=tip(d)
@@ -92,7 +93,8 @@ for i,d in fetch(known[part::PARTS]):
     if old.get("n")!=new["n"]:gone.insert(0,"Name: "+str(old.get("n")));came.insert(0,"Name: "+new["n"])
     r=row(d) or items.get(i)
     if i in items and row(d):items[i]=row(d)
-    fresh.append(entry("fix",i,r,old=gone,new=came));fixes+=1
+    fresh.append(entry("fix",i,r,old=gone,new=came));nfix+=1
+    fixes[i]={"at":NOW,"prev":old["l"],"old":gone,"new":came}  # latest hotfix per item, kept for tooltips
   tips[i]=new;addset(i,d);changed=True
 # 3. Save
 if changed:
@@ -103,11 +105,12 @@ if changed:
   json.dump(tips,open(J("tips.json"),"w"),separators=(",",":"))
   json.dump(sets,open(J("sets.json"),"w"),separators=(",",":"),ensure_ascii=False)
   json.dump(news,open(J("news.json"),"w"),separators=(",",":"),ensure_ascii=False)
+  json.dump(fixes,open(J("fixes.json"),"w"),separators=(",",":"),ensure_ascii=False)
   # Bump the build number so open pages and cached files refresh
   vp=J("version.json");ov=json.load(open(vp))["v"];nv=time.strftime("%Y%m%d%H%M",time.gmtime())
   if nv>ov:
     json.dump({"v":nv},open(vp,"w"))
     ip=J("index.html");h=open(ip).read();open(ip,"w").write(h.replace(ov,nv))
 print(f"checked {len(ids)} new IDs (above {top}, plus {w}-{w+SCAN}) and {len(known[part::PARTS])} known items (part {part+1}/{PARTS}); "
-      f"{sum(e['k']=='new' for e in fresh)} new, {fixes} hotfixed")
+      f"{sum(e['k']=='new' for e in fresh)} new, {nfix} hotfixed")
 for e in fresh:print(e["k"],e["id"],e["n"],e.get("old",""),e.get("new",""))
