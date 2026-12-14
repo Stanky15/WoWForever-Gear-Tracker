@@ -2,6 +2,15 @@
 "items": [
 {
 "d": "2026-12-14",
+"t": "Tidier top bar",
+"x": [
+"Raid loot now opens as a drop-down over the page, like What's new. It closes when you click away, press Esc or hit Close.",
+"Import gear is one menu with two clear choices: From Warcraft Logs (your most recent logged fight) and From the WoWSims exporter (paste the copy string from the addon).",
+"Backup and Restore are combined into one Backup menu on the web version."
+]
+},
+{
+"d": "2026-12-14",
 "t": "Tier sets tab",
 "x": [
 "Raid loot has a new Tier sets tab with a button for each class. It opens on your current character's class.",

@@ -192,7 +192,15 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .nwSub{margin:6px 0 0;font-size:13px}.nwTabs{margin:0}.nwLog{margin:10px 0 0;padding-left:0;list-style:none;max-height:60vh;overflow:auto;display:grid;gap:8px}.nwLog>li{padding:8px 10px;border:1px solid var(--line);border-radius:8px}.nwLog ul{margin:4px 0 0;padding-left:20px}.nwLog ul li{margin:2px 0}
 .nwCh{font-size:12px;margin-top:3px}.nwOld{color:light-dark(#b3261e,#ff8a80);text-decoration:line-through}.nwNew{color:var(--ok)}
 /* Raid loot section */
-#raidBtn[aria-pressed=true]{filter:brightness(1.25);box-shadow:0 0 12px #ffd10088}
+#raidBtn[aria-expanded=true],.menuBtn[aria-expanded=true]{filter:brightness(1.25);box-shadow:0 0 12px #ffd10088}
+#raidPanel{position:absolute;z-index:60;padding:4px 16px 12px;border:2px solid var(--wgold);border-radius:10px;background:var(--bg,var(--panel));box-shadow:0 12px 32px #000a;max-height:80vh;overflow:auto}#raidPanel[hidden]{display:none}
+#raidPanel .raidV{padding:8px 0 4px}#raidPanel .rvHead{position:sticky;top:-4px;z-index:2;background:var(--bg,var(--panel));padding:8px 0}#raidPanel .rvHead button{margin-left:auto}
+.menu{position:relative;display:inline-block}
+.menuPop{position:absolute;right:0;top:calc(100% + 6px);z-index:65;min-width:300px;max-width:min(380px,92vw);padding:6px;border:2px solid var(--wgold);border-radius:10px;background:var(--panel);box-shadow:0 12px 28px #000a;display:flex;flex-direction:column;gap:4px}
+.menuPop[hidden]{display:none}
+#impMenu .menuPop button,#bakMenu .menuPop button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--ink);text-align:left;font:14px/1.35 "Source Sans 3",system-ui,sans-serif}
+#impMenu .menuPop button:hover,#bakMenu .menuPop button:hover,#impMenu .menuPop button:focus-visible,#bakMenu .menuPop button:focus-visible{background:color-mix(in srgb,var(--wgold) 18%,transparent);outline:1px solid var(--wgold)}
+.menuPop button b{display:block;font-family:Cinzel,Georgia,serif;color:var(--gold);font-size:14px}.menuPop button small{display:block;color:var(--muted,#888);font-size:12.5px;margin-top:2px}
 .raidV{padding:12px 0 40px}.rvHead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.rvHead h2{margin:0;font-family:Cinzel,Georgia,serif;color:var(--gold)}
 .rvTabs{margin:12px 0 8px}.rvBoss{flex-wrap:wrap;overflow:visible}.tsCls button{display:inline-flex;align-items:center;gap:6px}.tsCls img{width:20px;height:20px;border-radius:4px}.tsBon{margin:0 0 10px;padding-left:18px;font-size:14px}.tsBon li{margin:2px 0}.tsPiece{display:flex;flex-direction:column;gap:4px}.tsSrc{font-size:12px;line-height:1.35}.tsPiece:has(.hf2){grid-column:span 2}.tsPiece .rc.hf2{grid-column:auto}.rzN{color:#ff9d3b;font-weight:700;font-size:.85em}
 .rvBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
@@ -213,11 +221,12 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 <body>
 <header><div class="wrap">
  <div id="newsBar" role="status" hidden></div>
- <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="raidBtn" class="pri" aria-pressed="false" title="Every Phase 1 raid drop, with before and after for hotfixes">Raid loot</button><button id="newsBtn" class="pri" aria-expanded="false" title="New items and hotfixes from WoW: Forever">What&#39;s new</button><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="wclNew" title="Bring in a character and their gear from Warcraft Logs">Import from Warcraft Logs</button><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
+ <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="raidBtn" class="pri" aria-expanded="false" title="Every Phase 1 raid drop, with before and after for hotfixes">Raid loot</button><button id="newsBtn" class="pri" aria-expanded="false" title="New items and hotfixes from WoW: Forever">What&#39;s new</button><div class="menu" id="bakMenu"><button type="button" id="bakBtn" class="pri menuBtn" aria-haspopup="true" aria-expanded="false">Backup ▾</button><div class="menuPop" role="menu" hidden><button type="button" id="bak" role="menuitem"><b>Save a backup file</b><small>Downloads all your characters and gear as one file. Your data is only saved in this browser, so keep a copy.</small></button><button type="button" id="rst" role="menuitem"><b>Restore from a file</b><small>Loads a backup file and replaces what is saved in this browser.</small></button></div><input type="file" id="rstF" accept=".json,application/json" hidden></div><div class="menu" id="impMenu"><button type="button" id="impBtn" class="pri menuBtn" aria-haspopup="true" aria-expanded="false">Import gear ▾</button><div class="menuPop" role="menu" hidden><button type="button" id="wclNew" role="menuitem"><b>From Warcraft Logs</b><small>Looks up a character's most recent logged fight on Warcraft Logs and brings in the gear they wore. Works for new characters too. Only the spec from that fight is updated.</small></button><button type="button" id="imp" role="menuitem"><b>From the WoWSims exporter</b><small>Paste the copy string from the WoWSims Exporter addon. Type /wse in game to get it.</small></button></div></div><button id="addChar">Add character</button></div></div>
  <nav class="chars" id="chars" aria-label="Characters"></nav>
 </div></header>
 <div class="wrap" id="view"><div class="empty muted">Loading your characters…</div></div>
 <section id="newsPanel" hidden aria-label="What's new"></section>
+<section id="raidPanel" class="dropPanel" hidden aria-label="Raid loot"></section>
 <div id="tip" role="tooltip"></div>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 
@@ -251,7 +260,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612142124").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612142124"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612142133").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612142133"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -340,13 +349,13 @@ const hfRecent=id=>{const f=FIXES[id];return f&&Date.now()-Date.parse(f.at)<14*8
 const icHtml=(it,fb,st,sl)=>`<span class="ic ${it&&it.q?"q"+(+it.q):""}${it&&it.id&&hfRecent(String(it.id))?" hf":""}"${it&&it.id?` data-tip="${esc(it.id)}"${sl?` data-tsl="${sl}"`:""}`:""}><img alt="" src="${esc(ico(it&&it.icon?it.icon:"inventoryslot_"+fb))}" data-fb="inventoryslot_${esc(fb)}">${st?`<span class="st ${st}">${st==="bis"?"BiS":st==="pre"?"✓":"↑"}</span>`:""}</span>`;
 
 function renderChars(){
- $("#chars").innerHTML=chars.map(c=>`<button class="chip" data-c="${esc(c.id)}" aria-pressed="${c.id===cur.char&&!RAIDVIEW}"><img alt="" src="${esc(ico(CLSICON[c.cls]))}"><span><b>${esc(c.name)}</b><small>${esc(c.level)} ${esc(c.cls)}</small></span></button>`).join("");
+ $("#chars").innerHTML=chars.map(c=>`<button class="chip" data-c="${esc(c.id)}" aria-pressed="${c.id===cur.char}"><img alt="" src="${esc(ico(CLSICON[c.cls]))}"><span><b>${esc(c.name)}</b><small>${esc(c.level)} ${esc(c.cls)}</small></span></button>`).join("");
 }
 function slotBtn(k){
  const d=getSlot(k),e=d.eq||{},st=e.id||d.pre?state(d):"";
  return `<button class="slot" data-s="${k}" aria-pressed="${cur.slot===k}" title="${esc(LBL[k])}">${icHtml(e.id?e:null,EMPTY[k],st)}<span class="sl-t"><b class="${e.q?"q"+(+e.q):""}">${esc(e.name||(e.id?"Item "+e.id:"Empty"))}</b><small>${LBL[k]}</small></span></button>`;
 }
-function render(){newsDraw();{const rb=document.getElementById("raidBtn");if(rb)rb.setAttribute("aria-pressed",String(RAIDVIEW))}if(RAIDVIEW){renderChars();raidView();return}{const c=charObj()||{};LBL.ranged={Priest:"Wand",Mage:"Wand",Warlock:"Wand",Paladin:"Libram",Shaman:"Totem",Druid:"Idol"}[c.cls]||"Ranged"}
+function render(){newsDraw();if(RAIDVIEW)raidView();{const c=charObj()||{};LBL.ranged={Priest:"Wand",Mage:"Wand",Warlock:"Wand",Paladin:"Libram",Shaman:"Totem",Druid:"Idol"}[c.cls]||"Ranged"}
  renderChars();
  const c=charObj(),v=$("#view");
  if(!c){v.innerHTML=`<div class="empty"><h2>No characters yet</h2><p class="muted">Add a character, then import gear.</p><button class="pri" id="addChar2">Add character</button></div>`;return}
@@ -496,7 +505,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612142124").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612142133").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -704,7 +713,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  else if(t.id==="wclUpd"){const c=charObj();if(c)c.wcl?wclRun({...c.wcl,mode:"update",char:c.id}):wclForm(c)}
  else if(t.id==="wclReq"){const c=charObj();if(c&&db){const w=c.wcl||{};db.doc("wclreq/"+c.id).set({char:c.id,name:w.name||c.name,region:w.region||"us",server:w.server||({Normal:"normal",PvP:"pvp",Roleplay:"rp","RP-PvP":"rppvp",Hardcore:"hardcore"})[c.realm]||"pvp",at:new Date().toISOString()}).then(()=>setStatus(`Queued ${c.name} for a Warcraft Logs update. Claude pulls it in within the hour, or ask Claude in chat to do it now.`)).catch(()=>setStatus("Couldn't queue the update."))}}
  else if(t.id==="editSlot")slotForm();
- else if(t.id==="imp"){if(charObj())importForm()}
+ else if(t.id==="imp"){if(charObj())importForm();else setStatus("Add or pick a character first.")}
+ else if(t.id==="wclTop"){const b=document.getElementById("wclReq");b?b.click():setStatus("Add or pick a character first.")}
 });
 
 /* tooltips */
@@ -731,12 +741,12 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612142124").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612142124").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
-fetch("news.json?v=202612142124").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
-fetch("changelog.json?v=202612142124").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
-fetch("fixes.json?v=202612142124").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
-fetch("raid.json?v=202612142124").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
+fetch("sets.json?v=202612142133").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612142133").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("news.json?v=202612142133").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
+fetch("changelog.json?v=202612142133").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
+fetch("fixes.json?v=202612142133").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
+fetch("raid.json?v=202612142133").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
 // ---- Raid loot: every Phase 1 drop, before and after hotfixes ----
 const tipLines=(L,mark,cls)=>(L||[]).filter(([l,r,c])=>c!=="g").map(([l,r,c])=>`<div class="r c${esc(c)}${mark&&mark.has(l+(r?" "+r:""))?" "+cls:""}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("");
 function raidCard(id){
@@ -747,7 +757,8 @@ function raidCard(id){
  return `<div class="rc">${head}<div class="hfLbl">No changes yet</div>${tipLines(t.l)}</div>`;
 }
 function raidView(){
- const v=document.getElementById("view");
+ const pan=document.getElementById("raidPanel");if(!pan)return;const top=pan.scrollTop;
+ const v={set innerHTML(h){pan.innerHTML=h.replace('<div class="rvHead"><h2>Raid loot</h2>','<div class="rvHead"><h2>Raid loot</h2><button type="button" id="raidClose" class="pri">Close</button>');pan.scrollTop=top}};
  if(!RAID){v.innerHTML=`<div class="empty muted">Loading raid loot…</div>`;return}
  const isHF=id=>!!(FIXES[id]&&FIXES[id].prev);
  const TIERTAB=RAID.raids.length,tierHF=Object.values(RAID.tier||{}).flat().filter(isHF).length;
@@ -792,11 +803,22 @@ function tierView(tabs,isHF){
 }
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.tc){RAIDCLS=t.dataset.tc;render()}
- else if(t.id==="raidBtn"){RAIDVIEW=!RAIDVIEW;cur.slot=null;render();scrollTo(0,0)}
+ else if(t.id==="raidBtn")raidToggle(!RAIDVIEW);
+ else if(t.id==="raidClose")raidToggle(false);
  else if(t.dataset.rz){RAIDZ=+t.dataset.rz;RAIDB=0;render()}
  else if(t.dataset.rb){RAIDB=+t.dataset.rb;render()}});
-// picking a character leaves the raid view (capture runs before the chip's own handler redraws the chips)
-document.addEventListener("click",e=>{if(RAIDVIEW&&e.target.closest("#chars .chip")){RAIDVIEW=false;setTimeout(render,0)}},true);
+function dropPlace(pan,b,maxW){if(!pan||pan.hidden||!b)return;const r=b.getBoundingClientRect(),w=Math.min(maxW,innerWidth-16);pan.style.width=w+"px";pan.style.top=(r.bottom+scrollY+6)+"px";pan.style.left=Math.max(8+scrollX,Math.min(r.left+scrollX,scrollX+innerWidth-w-8))+"px"}
+function raidToggle(open){const pan=document.getElementById("raidPanel"),b=document.getElementById("raidBtn");RAIDVIEW=open;pan.hidden=!open;b.setAttribute("aria-expanded",String(open));
+ if(open){if(!document.getElementById("newsPanel").hidden)newsToggle(false);menusClose();raidView();dropPlace(pan,b,1240)}}
+addEventListener("resize",()=>dropPlace(document.getElementById("raidPanel"),document.getElementById("raidBtn"),1240));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(RAIDVIEW){raidToggle(false);document.getElementById("raidBtn").focus()}menusClose()}});
+document.addEventListener("mousedown",e=>{const pan=document.getElementById("raidPanel");if(RAIDVIEW&&!pan.contains(e.target)&&!e.target.closest("#raidBtn")&&!e.target.closest("#tip"))raidToggle(false);
+ if(!e.target.closest(".menu"))menusClose()});
+// small drop-down menus in the top bar (Import gear, Backup)
+function menusClose(except){document.querySelectorAll(".menu").forEach(m=>{if(m===except)return;const p=m.querySelector(".menuPop"),b=m.querySelector(".menuBtn");if(p&&!p.hidden){p.hidden=true;b&&b.setAttribute("aria-expanded","false")}})}
+document.addEventListener("click",e=>{const b=e.target.closest(".menuBtn");if(b){const m=b.closest(".menu"),p=m.querySelector(".menuPop"),open=p.hidden;menusClose(m);p.hidden=!open;b.setAttribute("aria-expanded",String(open));
+  if(open){if(RAIDVIEW)raidToggle(false);if(!document.getElementById("newsPanel").hidden)newsToggle(false)}return}
+ if(e.target.closest(".menuPop button"))setTimeout(()=>menusClose(),0)});
 document.addEventListener("change",e=>{if(e.target.id==="raidHF"){RAIDHF=e.target.checked;render()}});
 // ---- Breaking news: new items and hotfixes (news.json, updated hourly) ----
 try{NEWSSEEN=localStorage.getItem("gearTracker.newsSeen")}catch(e){}
@@ -839,7 +861,7 @@ function newsList(){
  return `<div class="nwHead"><h2>What&#39;s new</h2>${tabs}<button type="button" id="newsClose" class="pri">Close</button></div><p class="muted nwSub">The last ${L.length||30} new WoW: Forever items and hotfixes. Times show when the tracker spotted the change on Wowhead, which it checks every hour. Hover an item for its tooltip.</p>`+mineRows+(rows?`<ul class="nwList">${rows}</ul>`:`<p class="muted">Nothing new yet. The tracker checks for new items and hotfixes every hour.</p>`);
 }
 function newsPlace(){const pan=document.getElementById("newsPanel"),b=document.getElementById("newsBtn");if(!pan||pan.hidden||!b)return;const r=b.getBoundingClientRect(),w=Math.min(960,innerWidth-16);pan.style.width=w+"px";pan.style.top=(r.bottom+scrollY+6)+"px";pan.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-w-8))+"px"}
-function newsToggle(open){const pan=document.getElementById("newsPanel"),b=document.getElementById("newsBtn");pan.hidden=!open;b&&b.setAttribute("aria-expanded",String(open));if(open){pan.innerHTML=newsList();newsPlace();newsMark()}newsDraw()}
+function newsToggle(open){const pan=document.getElementById("newsPanel"),b=document.getElementById("newsBtn");if(open){if(RAIDVIEW)raidToggle(false);menusClose()}pan.hidden=!open;b&&b.setAttribute("aria-expanded",String(open));if(open){pan.innerHTML=newsList();newsPlace();newsMark()}newsDraw()}
 addEventListener("resize",newsPlace);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("newsPanel").hidden){newsToggle(false);document.getElementById("newsBtn").focus()}});
 document.addEventListener("mousedown",e=>{const pan=document.getElementById("newsPanel");if(!pan.hidden&&!pan.contains(e.target)&&!e.target.closest("#newsBtn,#newsOpen"))newsToggle(false)});
@@ -851,7 +873,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="newsX"){newsMark();newsDraw()}});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612142124").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612142133").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -875,7 +897,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612142124";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 21:24 UTC</p>
+<script>(()=>{const B="202612142133";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 21:33 UTC</p>
 </body>
 </html>
