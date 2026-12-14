@@ -5,6 +5,7 @@
 "t": "Raid loot section",
 "x": [
 "A new Raid loot button shows everything the Phase 1 bosses drop in Hyjal Summit, The Barrow Deeps and Onyxia's Lair, boss by boss.",
+"Pick a boss to see only its loot, or All bosses for the whole raid. Each boss button shows how many of its items were hotfixed.",
 "Tier tokens list the classes that use them, the tier pieces each class gets, and the turn-in quest.",
 "When Blizzard hotfixes a raid item, its card shows the original and the new version side by side, with the changes marked. A filter shows only hotfixed items.",
 "Every raid item is now re-checked on each run, and the check skips Wowhead's cache so changes show up within the hour."
