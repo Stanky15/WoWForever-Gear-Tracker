@@ -1,108 +1,117 @@
 {
-"items": [
-{
-"d": "2026-12-14",
-"t": "Tidier top bar",
-"x": [
-"Raid loot now opens as a drop-down over the page, like What's new. It closes when you click away, press Esc or hit Close.",
-"Import gear is one menu with two clear choices: From Warcraft Logs (your most recent logged fight) and From the WoWSims exporter (paste the copy string from the addon).",
-"Backup and Restore are combined into one Backup menu on the web version."
-]
-},
-{
-"d": "2026-12-14",
-"t": "Tier sets tab",
-"x": [
-"Raid loot has a new Tier sets tab with a button for each class. It opens on your current character's class.",
-"Each set lists its bonuses and all six pieces, with the boss whose token gives each piece and the turn-in quest.",
-"Hotfixed tier pieces show before and after side by side. Changes to set bonuses now count as hotfixes too."
-]
-},
-{
-"d": "2026-12-14",
-"t": "Raid loot section",
-"x": [
-"A new Raid loot button shows everything the Phase 1 bosses drop in Hyjal Summit, The Barrow Deeps and Onyxia's Lair, boss by boss.",
-"Pick a boss to see only its loot, or All bosses for the whole raid. Each boss button shows how many of its items were hotfixed.",
-"Tier tokens list the classes that use them, the tier pieces each class gets, and the turn-in quest.",
-"When Blizzard hotfixes a raid item, its card shows the original and the new version side by side, with the changes marked. A filter shows only hotfixed items.",
-"Every raid item is now re-checked on each run, and the check skips Wowhead's cache so changes show up within the hour."
-]
-},
-{
-"d": "2026-12-14",
-"t": "Hotfix alerts and a drop-down What's new",
-"x": [
-"What's new is now a drop-down that floats over the page and closes when you click away or press Esc.",
-"A red count on the What's new button shows how many items you haven't seen yet.",
-"Gear hotfix alerts: if an item you wear, own or have on your lists changes, the banner names it and the item gets an orange ! on its icon for two weeks.",
-"Hovering a hotfixed item shows the version before the hotfix next to the current one, with the changed lines marked.",
-"New Forever items found this week were scored for every spec. Where one is a top-2 option on stats, it's now in the pre-raid list, for example Scarlet Forgemaster's Bindings for warriors and Scarlet Executioner's Guise for enhancement shamans."
-]
-},
-{
-"d": "2026-12-14",
-"t": "Breaking news, What's new and this update log",
-"x": [
-"A Breaking news banner at the top calls out newly discovered items and hotfixes.",
-"What's new lists the last 30 new items and hotfixes, with the old and new stats for each hotfix.",
-"New items and hotfixes are now checked every hour instead of once a day.",
-"This update log, so you can see what changed in the tracker."
-]
-},
-{
-"d": "2026-12-14",
-"t": "Classic+ look",
-"x": [
-"Red and gold buttons, stone tabs and framed character chips, styled after the game's own interface."
-]
-},
-{
-"d": "2026-12-14",
-"t": "Import from Warcraft Logs",
-"x": [
-"Import from Warcraft Logs brings in a character and their gear from their latest logged fight.",
-"Update from Warcraft Logs refreshes an existing character.",
-"Only the spec you played in that fight is updated, so your other specs are left alone. Undo is available right after."
-]
-},
-{
-"d": "2026-12-13",
-"t": "Tier 0.5 tab and set bonuses",
-"x": [
-"Tier 0.5 has its own tab next to Pre-raid and Raid, grouped by quest stage.",
-"Every armor slot shows your spec's own Tier 0.5 piece and the quest that gives it.",
-"A Tier 0 check-off list tracks the pieces you need for the 0.5 quests, across all your specs.",
-"Upgrade numbers now include set bonuses from the gear you wear."
-]
-},
-{
-"d": "2026-12-13",
-"t": "Scoring, weights and tooltips",
-"x": [
-"Every equipped item is scored, so upgrade numbers match everywhere in the tracker.",
-"Edit weights lets you tune stat values per character.",
-"Tooltips show on every equipped item.",
-"Open pages update on their own when a new version is published."
-]
-},
-{
-"d": "2026-12-13",
-"t": "Have it, Undo and the farm list",
-"x": [
-"Undo after Have it, and a remove button for items you own.",
-"The farm list shows the same upgrades as the slot view."
-]
-},
-{
-"d": "2026-12-12",
-"t": "First release",
-"x": [
-"Character sheet laid out like the game, with pre-raid and raid best in slot for every class and spec.",
-"Raid lists use the full Phase 1 loot tables for Hyjal Summit, The Barrow Deeps and Onyxia's Lair.",
-"Have it equips the item on your character sheet.",
-"Missing items are looked up and added automatically."
-]
-}
-]
+ "items": [
+  {
+   "d": "2026-12-14",
+   "t": "Today's raid buffs, side by side",
+   "x": [
+    "Raid loot and tooltips now show Before and Now for the 375 items Wowhead's Dec 14 post lists as buffed (Onyxia, Barrow Deeps and Hyjal Summit), with each stat's old and new value.",
+    "Wowhead's own item tooltips haven't caught up yet, so these come from the post. Each item switches to its real tooltip automatically once Wowhead updates it.",
+    "Raid loot counts and the filter now say \"changed\", covering both hotfixes and buffs."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Tidier top bar",
+   "x": [
+    "Raid loot now opens as a drop-down over the page, like What's new. It closes when you click away, press Esc or hit Close.",
+    "Import gear is one menu with two clear choices: From Warcraft Logs (your most recent logged fight) and From the WoWSims exporter (paste the copy string from the addon).",
+    "Backup and Restore are combined into one Backup menu on the web version."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Tier sets tab",
+   "x": [
+    "Raid loot has a new Tier sets tab with a button for each class. It opens on your current character's class.",
+    "Each set lists its bonuses and all six pieces, with the boss whose token gives each piece and the turn-in quest.",
+    "Hotfixed tier pieces show before and after side by side. Changes to set bonuses now count as hotfixes too."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Raid loot section",
+   "x": [
+    "A new Raid loot button shows everything the Phase 1 bosses drop in Hyjal Summit, The Barrow Deeps and Onyxia's Lair, boss by boss.",
+    "Pick a boss to see only its loot, or All bosses for the whole raid. Each boss button shows how many of its items were hotfixed.",
+    "Tier tokens list the classes that use them, the tier pieces each class gets, and the turn-in quest.",
+    "When Blizzard hotfixes a raid item, its card shows the original and the new version side by side, with the changes marked. A filter shows only hotfixed items.",
+    "Every raid item is now re-checked on each run, and the check skips Wowhead's cache so changes show up within the hour."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Hotfix alerts and a drop-down What's new",
+   "x": [
+    "What's new is now a drop-down that floats over the page and closes when you click away or press Esc.",
+    "A red count on the What's new button shows how many items you haven't seen yet.",
+    "Gear hotfix alerts: if an item you wear, own or have on your lists changes, the banner names it and the item gets an orange ! on its icon for two weeks.",
+    "Hovering a hotfixed item shows the version before the hotfix next to the current one, with the changed lines marked.",
+    "New Forever items found this week were scored for every spec. Where one is a top-2 option on stats, it's now in the pre-raid list, for example Scarlet Forgemaster's Bindings for warriors and Scarlet Executioner's Guise for enhancement shamans."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Breaking news, What's new and this update log",
+   "x": [
+    "A Breaking news banner at the top calls out newly discovered items and hotfixes.",
+    "What's new lists the last 30 new items and hotfixes, with the old and new stats for each hotfix.",
+    "New items and hotfixes are now checked every hour instead of once a day.",
+    "This update log, so you can see what changed in the tracker."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Classic+ look",
+   "x": [
+    "Red and gold buttons, stone tabs and framed character chips, styled after the game's own interface."
+   ]
+  },
+  {
+   "d": "2026-12-14",
+   "t": "Import from Warcraft Logs",
+   "x": [
+    "Import from Warcraft Logs brings in a character and their gear from their latest logged fight.",
+    "Update from Warcraft Logs refreshes an existing character.",
+    "Only the spec you played in that fight is updated, so your other specs are left alone. Undo is available right after."
+   ]
+  },
+  {
+   "d": "2026-12-13",
+   "t": "Tier 0.5 tab and set bonuses",
+   "x": [
+    "Tier 0.5 has its own tab next to Pre-raid and Raid, grouped by quest stage.",
+    "Every armor slot shows your spec's own Tier 0.5 piece and the quest that gives it.",
+    "A Tier 0 check-off list tracks the pieces you need for the 0.5 quests, across all your specs.",
+    "Upgrade numbers now include set bonuses from the gear you wear."
+   ]
+  },
+  {
+   "d": "2026-12-13",
+   "t": "Scoring, weights and tooltips",
+   "x": [
+    "Every equipped item is scored, so upgrade numbers match everywhere in the tracker.",
+    "Edit weights lets you tune stat values per character.",
+    "Tooltips show on every equipped item.",
+    "Open pages update on their own when a new version is published."
+   ]
+  },
+  {
+   "d": "2026-12-13",
+   "t": "Have it, Undo and the farm list",
+   "x": [
+    "Undo after Have it, and a remove button for items you own.",
+    "The farm list shows the same upgrades as the slot view."
+   ]
+  },
+  {
+   "d": "2026-12-12",
+   "t": "First release",
+   "x": [
+    "Character sheet laid out like the game, with pre-raid and raid best in slot for every class and spec.",
+    "Raid lists use the full Phase 1 loot tables for Hyjal Summit, The Barrow Deeps and Onyxia's Lair.",
+    "Have it equips the item on your character sheet.",
+    "Missing items are looked up and added automatically."
+   ]
+  }
+ ]
 }

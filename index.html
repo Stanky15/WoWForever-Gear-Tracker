@@ -190,6 +190,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .nwBody{min-width:0;flex:1}.nwTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nwWhen{margin-left:auto;font-size:12px}.nwMeta{font-size:12px}
 .nwBadge{font-size:11px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:4px}.nwBadge.new{background:#1b7a39;color:#fff}.nwBadge.fix{background:#b45d00;color:#fff}
 .nwSub{margin:6px 0 0;font-size:13px}.nwTabs{margin:0}.nwLog{margin:10px 0 0;padding-left:0;list-style:none;max-height:60vh;overflow:auto;display:grid;gap:8px}.nwLog>li{padding:8px 10px;border:1px solid var(--line);border-radius:8px}.nwLog ul{margin:4px 0 0;padding-left:20px}.nwLog ul li{margin:2px 0}
+.bfT{display:flex;flex-direction:column;gap:1px;font-size:13px;margin:2px 0 4px}.bfR{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:baseline}.bfK{color:#ddd}.bfO{color:#ff7b6e;text-decoration:line-through;text-align:right}.bfA{color:#999}.bfN{color:#7dff8a;font-weight:600}.bfR .bfN.dn{color:#ffa94d}.bfSrc{font-size:11px;color:#aaa;margin-top:4px;line-height:1.35}.bfSrc a{color:#8fc7ff}
 .nwCh{font-size:12px;margin-top:3px}.nwOld{color:light-dark(#b3261e,#ff8a80);text-decoration:line-through}.nwNew{color:var(--ok)}
 /* Raid loot section */
 #raidBtn[aria-expanded=true],.menuBtn[aria-expanded=true]{filter:brightness(1.25);box-shadow:0 0 12px #ffd10088}
@@ -260,7 +261,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612142238").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612142238"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612142302").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612142302"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -315,7 +316,7 @@ const defW=()=>(LISTS._weights||{})[wkey()]||null;
 function myW(){const c=charObj();return c&&c.weights&&c.weights[cur.spec]||null}
 function textScore(id,sl,W){const s=itemStats(id);if(!s)return null;const v=scoreStats(s,W||myW()||defW(),sl);return v>0?v:null}
 let SETS={s:{},i:{}};const SBMEMO={};
-let NEWS={items:[]},NEWSSEEN=null,CLOG={items:[]},NEWSTAB="items",FIXES={},RAID=null,RAIDVIEW=false,RAIDZ=0,RAIDHF=false,RAIDB=0,RAIDCLS=null;
+let NEWS={items:[]},NEWSSEEN=null,CLOG={items:[]},NEWSTAB="items",FIXES={},BUFFS={items:{}},RAID=null,RAIDVIEW=false,RAIDZ=0,RAIDHF=false,RAIDB=0,RAIDCLS=null;
 function setBonusStats(t){return SBMEMO[t]??=statsFromText(t.replace(/Increases (Stamina|Intellect|Spirit|Strength|Agility) by (\d+)/g,"+$2 $1"))}
 function wornSets(ov){const C={},seen=new Set();for(const [sl] of SLOTS){let id=ov&&sl in ov?ov[sl]:(getSlot(sl).eq||{}).id;if(!id)continue;id=String(id);const st=SETS.i[id];if(!st||seen.has(id))continue;seen.add(id);C[st]=(C[st]||0)+1}return C}
 function setVal(C,W){let v=0;for(const st in C){const S=SETS.s[st];if(!S)continue;for(const[n,t]of S.b)if(C[st]>=n)v+=scoreStats(setBonusStats(t),W,"")||0}return v}
@@ -345,7 +346,16 @@ function candVal(sl,it){
 }
 function delta(sl,it){const a=candVal(sl,it),b=curVal(sl);if(a==null||b==null)return null;return Math.round(a-b+setGain(sl,it))}
 function link(it){const c=charObj()||{};const g=GAMES[c.game]||GAMES.forever;return it&&it.id?`https://www.wowhead.com/${g[1]?g[1]+"/":""}item=${encodeURIComponent(it.id)}`:""}
-const hfRecent=id=>{const f=FIXES[id];return f&&Date.now()-Date.parse(f.at)<14*864e5};
+// Changes announced in a Wowhead post before Wowhead's own tooltips caught up (buffs.json).
+// Once the tooltip shows the new item level (or a newer real hotfix is seen), the real Before/Now takes over.
+function buffLive(id){const b=(BUFFS.items||{})[id];if(!b)return null;const f=FIXES[id];if(f&&f.prev&&BUFFS.src&&f.at>BUFFS.src.at)return null;
+ const il=b.find(c=>c[0]==="Item Level"),t=TIPS[id];if(il&&t&&t.l.some(([l])=>l==="Item Level "+il[2]))return null;return b}
+const bfTxt=(c,k)=>c[k]?`${c[0]} ${c[k]}`:"";
+const buffF=id=>{const b=buffLive(id);return b&&{at:BUFFS.src.at,ann:1,old:b.map(c=>bfTxt(c,1)||c[0]+": none").filter(Boolean),new:b.map(c=>bfTxt(c,2)||c[0]+": removed")}};
+const fixOf=id=>buffF(id)||FIXES[id];
+const bfDay=()=>new Date(BUFFS.src.at).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const bfTable=b=>`<div class="bfT">${b.map(([k,o,n])=>`<div class="bfR"><span class="bfK">${esc(k)}</span><span class="bfO">${o?esc(o):"—"}</span><span class="bfA">→</span><span class="bfN${!n||o&&parseFloat(n)<parseFloat(o)?" dn":""}">${n?esc(n):"removed"}</span></div>`).join("")}</div><div class="bfSrc">Announced in <a href="${esc(BUFFS.src.u)}" target="_blank" rel="noopener">Wowhead's ${esc(bfDay())} post</a>. Tooltips switch to the new stats when Wowhead updates its item data.</div>`;
+const hfRecent=id=>{if(buffLive(id))return true;const f=FIXES[id];return f&&Date.now()-Date.parse(f.at)<14*864e5};
 const icHtml=(it,fb,st,sl)=>`<span class="ic ${it&&it.q?"q"+(+it.q):""}${it&&it.id&&hfRecent(String(it.id))?" hf":""}"${it&&it.id?` data-tip="${esc(it.id)}"${sl?` data-tsl="${sl}"`:""}`:""}><img alt="" src="${esc(ico(it&&it.icon?it.icon:"inventoryslot_"+fb))}" data-fb="inventoryslot_${esc(fb)}">${st?`<span class="st ${st}">${st==="bis"?"BiS":st==="pre"?"✓":"↑"}</span>`:""}</span>`;
 
 function renderChars(){
@@ -505,7 +515,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612142238").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612142302").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -728,8 +738,9 @@ function showTip(el,x,y){
  const sl=el.dataset.tsl;let gain="";
  if(sl){const it=[...(getSlot(sl).preList||[]),...(getSlot(sl).raidList||[])].find(e=>String(e.id)===id);const dl=it&&delta(sl,it);if(dl!=null)gain=`<div class="gain">${dl>0?"Upgrade: +"+dl:dl===0?"Same as equipped":"Downgrade: "+dl} vs. what you wear</div>`}
  const lines=(L,mark,cls)=>L.map(([l,r,c])=>`<div class="r c${esc(c)}${mark&&mark.has(l+(r?" "+r:""))?" "+cls:""}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("");
- const f=FIXES[id],nm=`<div class="nm q${+t.q||1}">${esc(t.n)}</div>`;
- if(f&&f.prev){const day=new Date(f.at).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+ const f=FIXES[id],nm=`<div class="nm q${+t.q||1}">${esc(t.n)}</div>`,bf=buffLive(id);
+ if(bf){tip.innerHTML=`<div class="hfHead">Buffed ${esc(bfDay())}</div><div class="hfCols"><div class="hfCol hfOld"><div class="hfLbl">Before</div>${nm}${lines(t.l)}</div><div class="hfCol"><div class="hfLbl">Now</div>${nm}${bfTable(bf)}${gain}</div></div>`;tip.classList.add("wide")}
+ else if(f&&f.prev){const day=new Date(f.at).toLocaleDateString(undefined,{month:"short",day:"numeric"});
   tip.innerHTML=`<div class="hfHead">Hotfixed ${esc(day)}</div><div class="hfCols"><div class="hfCol hfOld"><div class="hfLbl">Before</div>${nm}${lines(f.prev,new Set(f.old||[]),"hfGone")}</div><div class="hfCol"><div class="hfLbl">Now</div>${nm}${lines(t.l,new Set(f.new||[]),"hfCame")}${gain}</div></div>`;tip.classList.add("wide")}
  else{tip.innerHTML=nm+lines(t.l)+gain;tip.classList.remove("wide")}
  tip.style.display="block";moveTip(x,y);
@@ -741,18 +752,21 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612142238").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612142238").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
-fetch("news.json?v=202612142238").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
-fetch("changelog.json?v=202612142238").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
-fetch("fixes.json?v=202612142238").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
-fetch("raid.json?v=202612142238").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
+fetch("sets.json?v=202612142302").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612142302").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("news.json?v=202612142302").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
+fetch("changelog.json?v=202612142302").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
+fetch("fixes.json?v=202612142302").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
+fetch("buffs.json?v=202612142302").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
+fetch("raid.json?v=202612142302").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
 // ---- Raid loot: every Phase 1 drop, before and after hotfixes ----
 const tipLines=(L,mark,cls)=>(L||[]).filter(([l,r,c])=>c!=="g").map(([l,r,c])=>`<div class="r c${esc(c)}${mark&&mark.has(l+(r?" "+r:""))?" "+cls:""}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("");
 function raidCard(id){
  id=String(id);const t=TIPS[id],f=FIXES[id],info=itemInfo(id)||{};
  if(!t)return `<div class="rc"><div class="rcTop">${icHtml({id,icon:info.icon,q:info.q},"chest")}<b class="q${+info.q||1}">${esc(info.name||"Item "+id)}</b></div><p class="muted">Tooltip not loaded yet.</p></div>`;
  const head=`<div class="rcTop">${icHtml({id,name:t.n,icon:info.icon,q:t.q},"chest")}<b class="q${+t.q||1}">${esc(t.n)}</b>${f&&f.prev?`<span class="nwBadge fix">Hotfixed ${esc(new Date(f.at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</div>`;
+ const bf=buffLive(id);
+ if(bf)return `<div class="rc hf2"><div class="rcTop">${icHtml({id,name:t.n,icon:info.icon,q:t.q},"chest")}<b class="q${+t.q||1}">${esc(t.n)}</b><span class="nwBadge fix">Buffed ${esc(bfDay())}</span></div><div class="hfCols"><div class="hfCol hfOld"><div class="hfLbl">Before</div>${tipLines(t.l)}</div><div class="hfCol"><div class="hfLbl">Now</div>${bfTable(bf)}</div></div></div>`;
  if(f&&f.prev)return `<div class="rc hf2">${head}<div class="hfCols"><div class="hfCol hfOld"><div class="hfLbl">Before</div>${tipLines(f.prev,new Set(f.old||[]),"hfGone")}</div><div class="hfCol"><div class="hfLbl">Now</div>${tipLines(t.l,new Set(f.new||[]),"hfCame")}</div></div></div>`;
  return `<div class="rc">${head}<div class="hfLbl">No changes yet</div>${tipLines(t.l)}</div>`;
 }
@@ -760,12 +774,12 @@ function raidView(){
  const pan=document.getElementById("raidPanel");if(!pan)return;const top=pan.scrollTop;
  const v={set innerHTML(h){pan.innerHTML=h.replace('<div class="rvHead"><h2>Raid loot</h2>','<div class="rvHead"><h2>Raid loot</h2><button type="button" id="raidClose" class="pri">Close</button>');pan.scrollTop=top}};
  if(!RAID){v.innerHTML=`<div class="empty muted">Loading raid loot…</div>`;return}
- const isHF=id=>!!(FIXES[id]&&FIXES[id].prev);
+ const isHF=id=>!!(buffLive(id)||FIXES[id]&&FIXES[id].prev);
  const TIERTAB=RAID.raids.length,tierHF=Object.values(RAID.tier||{}).flat().filter(isHF).length;
  const R=RAID.raids[RAIDZ]||RAID.raids[0];
  const allIds=b=>[...b.ids,...b.tok.flatMap(t=>Object.values(t.cls).flat())];
  const cnt=r=>{const ids=[...new Set(r.bosses.flatMap(allIds))];return [ids.filter(isHF).length,ids.length]};
- const tabs=RAID.raids.map((r,i)=>{const [h,n]=cnt(r);return `<button type="button" data-rz="${i}" aria-pressed="${i===RAIDZ}">${esc(r.z)}${h?` <span class="rzN">${h} hotfixed</span>`:""}</button>`}).join("")+(RAID.tier?`<button type="button" data-rz="${TIERTAB}" aria-pressed="${RAIDZ===TIERTAB}">Tier sets${tierHF?` <span class="rzN">${tierHF} hotfixed</span>`:""}</button>`:"");
+ const tabs=RAID.raids.map((r,i)=>{const [h,n]=cnt(r);return `<button type="button" data-rz="${i}" aria-pressed="${i===RAIDZ}">${esc(r.z)}${h?` <span class="rzN">${h} changed</span>`:""}</button>`}).join("")+(RAID.tier?`<button type="button" data-rz="${TIERTAB}" aria-pressed="${RAIDZ===TIERTAB}">Tier sets${tierHF?` <span class="rzN">${tierHF} changed</span>`:""}</button>`:"");
  if(RAIDZ===TIERTAB&&RAID.tier){v.innerHTML=tierView(tabs,isHF);return}
  const [h,n]=cnt(R);
  const bi=RAIDB>=R.bosses.length?0:RAIDB;
@@ -777,10 +791,10 @@ function raidView(){
   const sh=RAIDHF?"":b.shards.map(n=>`<div class="tk"><div class="tkHead"><span class="nwBadge tkB">Quest item</span><b>${esc(n)}</b><span class="muted">Its quest reward isn't listed on Wowhead yet.</span></div></div>`).join("")+(b.other||[]).map(n=>`<div class="tk"><div class="tkHead"><b>${esc(n)}</b><span class="muted">Not gear, so no stats to compare.</span></div></div>`).join("");
   const hb=allIds(b).filter(isHF).length;
   if(RAIDHF&&!ids.length&&!tok)return "";
-  return `<section class="rb"><h3>${esc(b.b)} <span class="muted">${b.ids.length} drops${b.tok.length?` · ${b.tok.length} tier tokens`:""}${hb?` · <span class="rzN">${hb} hotfixed</span>`:""}</span></h3>${ids.length?`<div class="rcGrid">${ids.map(raidCard).join("")}</div>`:""}${tok}${sh}</section>`}).join("");
+  return `<section class="rb"><h3>${esc(b.b)} <span class="muted">${b.ids.length} drops${b.tok.length?` · ${b.tok.length} tier tokens`:""}${hb?` · <span class="rzN">${hb} changed</span>`:""}</span></h3>${ids.length?`<div class="rcGrid">${ids.map(raidCard).join("")}</div>`:""}${tok}${sh}</section>`}).join("");
  v.innerHTML=`<div class="raidV"><div class="rvHead"><h2>Raid loot</h2><span class="muted">Everything the Phase 1 bosses drop. When Blizzard hotfixes an item, it shows the original next to the new version, with the changes marked. Checked against Wowhead every hour.</span></div>
  <div class="seg rvTabs">${tabs}</div>${zones}
- <div class="rvBar"><span><b>${h}</b> of ${n} items in ${esc(R.z)} hotfixed so far</span><label class="rvChk"><input type="checkbox" id="raidHF"${RAIDHF?" checked":""}> Only show hotfixed items</label></div>
+ <div class="rvBar"><span><b>${h}</b> of ${n} items in ${esc(R.z)} changed so far${BUFFS.src?` · <a href="${esc(BUFFS.src.u)}" target="_blank" rel="noopener">Wowhead&#39;s ${esc(bfDay())} buff post</a>`:""}</span><label class="rvChk"><input type="checkbox" id="raidHF"${RAIDHF?" checked":""}> Only show changed items</label></div>
  ${bosses||`<p class="muted">No hotfixed items ${bi<0?"in "+esc(R.z):"from "+esc(R.bosses[bi].b)} yet.</p>`}</div>`;
 }
 function tierView(tabs,isHF){
@@ -795,10 +809,10 @@ function tierView(tabs,isHF){
   const cards=show.map(id=>{const sl=(RAID.tslot||{})[id]||"",src=(RAID.tsrc||{})[sl]||{};
    return `<div class="tsPiece"><div class="tsSrc"><b>${esc(LB[sl]||sl)}</b> · ${src.b?`token from ${esc(src.b)} (${esc(src.z)})`:"token source not known yet"}${src.q?`<br><span class="muted">Quest: ${esc(src.q)}</span>`:""}</div>${raidCard(id)}</div>`}).join("");
   const h=ids.filter(isHF).length;
-  return `<section class="rb"><h3>${esc(S.n||"Tier 1 set")} <span class="muted">${ids.length} pieces${h?` · <span class="rzN">${h} hotfixed</span>`:""}</span></h3>${bon?`<ul class="tsBon">${bon}</ul>`:""}<div class="rcGrid">${cards}</div></section>`}).join("");
+  return `<section class="rb"><h3>${esc(S.n||"Tier 1 set")} <span class="muted">${ids.length} pieces${h?` · <span class="rzN">${h} changed</span>`:""}</span></h3>${bon?`<ul class="tsBon">${bon}</ul>`:""}<div class="rcGrid">${cards}</div></section>`}).join("");
  return `<div class="raidV"><div class="rvHead"><h2>Raid loot</h2><span class="muted">Tier 1 sets for each class. Tokens drop in the raids, and you turn them in to Loren Ravenlock in Hyjal for a quest that gives the piece.</span></div>
  <div class="seg rvTabs">${tabs}</div><div class="zones rvBoss tsCls">${cbtn}</div>
- <div class="rvBar"><span>${grp?`${esc(sel)} uses <b>${esc(grp[0])}</b> tokens, shared with ${esc(grp[1].filter(c=>c!==sel).join(" and "))}.`:""}</span><label class="rvChk"><input type="checkbox" id="raidHF"${RAIDHF?" checked":""}> Only show hotfixed items</label></div>
+ <div class="rvBar"><span>${grp?`${esc(sel)} uses <b>${esc(grp[0])}</b> tokens, shared with ${esc(grp[1].filter(c=>c!==sel).join(" and "))}.`:""}</span><label class="rvChk"><input type="checkbox" id="raidHF"${RAIDHF?" checked":""}> Only show changed items</label></div>
  ${sets||`<p class="muted">No hotfixed ${esc(sel)} tier pieces yet.</p>`}</div>`;
 }
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
@@ -825,14 +839,14 @@ try{NEWSSEEN=localStorage.getItem("gearTracker.newsSeen")}catch(e){}
 const newsAgo=t=>{const m=Math.max(0,(Date.now()-Date.parse(t))/6e4);return m<60?Math.max(1,Math.round(m))+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
 function newsMine(all){
  const wk=new Date(Date.now()-14*864e5).toISOString(),out=[],seen=new Set(),since=all||!NEWSSEEN||NEWSSEEN<wk?wk:NEWSSEEN;
- const add=(id,why,c)=>{id=String(id||"");const f=FIXES[id];if(!f||f.at<=since||seen.has(id))return;seen.add(id);out.push({id,why,who:c&&c.name||"",f})};
+ const add=(id,why,c)=>{id=String(id||"");const f=fixOf(id);if(!f||f.at<=since||seen.has(id))return;seen.add(id);out.push({id,why,who:c&&c.name||"",f})};
  for(const why of ["wear","own"])for(const k in slots){const d=slots[k]||{},c=chars.find(x=>x.id===d.char||k.startsWith(x.id+"__"));
   if(why==="wear")add(d.eq&&d.eq.id,"wear",c);else (d.have||[]).forEach(i=>add(i,"own",c))}
  for(const c of chars)for(const sp of c.specs||[])for(const [sl] of SLOTS){const b=LISTS[`${slug(c.cls||"")}__${slug(sp)}__${sl}`];if(b)[...(b.preList||[]),...(b.raidList||[])].forEach(e=>add(e.id,"list",c))}
  return out}
 const newsWhy=m=>m.why==="wear"?`worn by ${m.who}`:m.why==="own"?`owned by ${m.who}`:`on ${m.who}'s list`;
 function newsUnseen(){const since=NEWSSEEN||new Date(Date.now()-3*864e5).toISOString();return (NEWS.items||[]).filter(e=>e.at>since)}
-function newsMark(){const t=(NEWS.items||[]).reduce((a,e)=>e.at>a?e.at:a,"");if(!t)return;NEWSSEEN=t;try{localStorage.setItem("gearTracker.newsSeen",t)}catch(e){}}
+function newsMark(){const t=(NEWS.items||[]).reduce((a,e)=>e.at>a?e.at:a,BUFFS.src&&BUFFS.src.at||"");if(!t)return;NEWSSEEN=t;try{localStorage.setItem("gearTracker.newsSeen",t)}catch(e){}}
 function newsDraw(){
  const bar=document.getElementById("newsBar"),pan=document.getElementById("newsPanel");if(!bar)return;
  const u=newsUnseen(),nN=u.filter(e=>e.k==="new").length,nF=u.length-nN,mine=newsMine(),btn=document.getElementById("newsBtn");
@@ -840,6 +854,10 @@ function newsDraw(){
  if(mine.length&&pan.hidden){
   const names=mine.slice(0,2).map(m=>`<span class="q${+(TIPS[m.id]||{}).q||1}">${esc((TIPS[m.id]||{}).n||m.id)}</span> (${esc(newsWhy(m))})`).join(", ")+(mine.length>2?` and ${mine.length-2} more`:"");
   bar.innerHTML=`<span class="nbTag hf">Gear hotfix</span><span class="nbTxt">Stats changed on ${names}. Hover the item to compare.</span><button type="button" id="newsOpen" class="pri">See changes</button><button type="button" id="newsX" class="nbX" title="Dismiss" aria-label="Dismiss">✕</button>`;
+  bar.hidden=false}
+ else if(BUFFS.src&&(!NEWSSEEN||BUFFS.src.at>NEWSSEEN)&&pan.hidden&&!RAIDVIEW){
+  const n=Object.keys(BUFFS.items).filter(id=>buffLive(id)).length;
+  bar.innerHTML=`<span class="nbTag">Raid buffs</span><span class="nbTxt">Wowhead lists ${n} Onyxia, Barrow Deeps and Hyjal Summit items as buffed today. Compare each one before and after in Raid loot.</span><button type="button" id="bfOpen" class="pri">See raid buffs</button><button type="button" id="newsX" class="nbX" title="Dismiss" aria-label="Dismiss">✕</button>`;
   bar.hidden=false}
  else if(u.length&&pan.hidden){
   const parts=[];if(nN)parts.push(`${nN} new item${nN>1?"s":""} discovered`);if(nF)parts.push(`${nF} item${nF>1?"s":""} hotfixed`);
@@ -850,7 +868,7 @@ function newsDraw(){
 }
 function newsList(){
  const L=NEWS.items||[],mine=newsMine(true);
- const mineRows=mine.length?`<div class="nwMine"><b>Affects your characters</b><ul class="nwList">${mine.map(m=>{const t=TIPS[m.id]||{};return `<li class="nwRow">${icHtml({id:m.id,name:t.n,q:t.q,icon:(itemInfo(m.id)||{}).icon},"chest")}<div class="nwBody"><div class="nwTop"><span class="nwBadge fix">Hotfix</span><b class="q${+t.q||1}">${esc(t.n||m.id)}</b><span class="muted nwWhen">${newsAgo(m.f.at)}</span></div><div class="muted nwMeta">${esc(newsWhy(m))}</div><div class="nwCh">${(m.f.old||[]).map(x=>`<div class="nwOld">− ${esc(x)}</div>`).join("")}${(m.f.new||[]).map(x=>`<div class="nwNew">+ ${esc(x)}</div>`).join("")}</div></div></li>`}).join("")}</ul></div>`:"";
+ const mineRows=mine.length?`<div class="nwMine"><b>Affects your characters</b><ul class="nwList">${mine.map(m=>{const t=TIPS[m.id]||{};return `<li class="nwRow">${icHtml({id:m.id,name:t.n,q:t.q,icon:(itemInfo(m.id)||{}).icon},"chest")}<div class="nwBody"><div class="nwTop"><span class="nwBadge fix">${m.f.ann?"Buff":"Hotfix"}</span><b class="q${+t.q||1}">${esc(t.n||m.id)}</b><span class="muted nwWhen">${newsAgo(m.f.at)}</span></div><div class="muted nwMeta">${esc(newsWhy(m))}</div><div class="nwCh">${(m.f.old||[]).map(x=>`<div class="nwOld">− ${esc(x)}</div>`).join("")}${(m.f.new||[]).map(x=>`<div class="nwNew">+ ${esc(x)}</div>`).join("")}</div></div></li>`}).join("")}</ul></div>`:"";
  const rows=L.map(e=>{
   const it={id:e.id,name:e.n,icon:e.ic,q:e.q};
   const meta=[e.sl,e.ty,e.il?"item level "+e.il:""].filter(Boolean).map(esc).join(" · ");
@@ -866,6 +884,7 @@ addEventListener("resize",newsPlace);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("newsPanel").hidden){newsToggle(false);document.getElementById("newsBtn").focus()}});
 document.addEventListener("mousedown",e=>{const pan=document.getElementById("newsPanel");if(!pan.hidden&&!pan.contains(e.target)&&!e.target.closest("#newsBtn,#newsOpen"))newsToggle(false)});
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="bfOpen"){newsMark();raidToggle(true);newsDraw();return}
  if(t.dataset.nwtab){NEWSTAB=t.dataset.nwtab;document.getElementById("newsPanel").innerHTML=newsList()}
  else if(t.id==="newsBtn")newsToggle(document.getElementById("newsPanel").hidden);
  else if(t.id==="newsOpen")newsToggle(true);
@@ -873,7 +892,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="newsX"){newsMark();newsDraw()}});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612142238").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612142302").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -897,7 +916,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612142238";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 21:33 UTC</p>
+<script>(()=>{const B="202612142302";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 23:02 UTC</p>
 </body>
 </html>
