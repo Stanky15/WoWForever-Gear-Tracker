@@ -2,6 +2,15 @@
 "items": [
 {
 "d": "2026-12-14",
+"t": "Tier sets tab",
+"x": [
+"Raid loot has a new Tier sets tab with a button for each class. It opens on your current character's class.",
+"Each set lists its bonuses and all six pieces, with the boss whose token gives each piece and the turn-in quest.",
+"Hotfixed tier pieces show before and after side by side. Changes to set bonuses now count as hotfixes too."
+]
+},
+{
+"d": "2026-12-14",
 "t": "Raid loot section",
 "x": [
 "A new Raid loot button shows everything the Phase 1 bosses drop in Hyjal Summit, The Barrow Deeps and Onyxia's Lair, boss by boss.",

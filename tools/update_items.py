@@ -61,9 +61,9 @@ def entry(k,i,r,**x):
   e={"at":NOW,"k":k,"id":i,"n":r[0] if r else "","ic":r[1] if r else "","q":r[2] if r else 1,"il":r[3] if r else 0,
      "sl":SLOTNAME.get(sl,sl.capitalize()),"ty":r[6] if r else ""}
   e.update(x);return e
-# Lines that count for a hotfix: stats, effects, item level, armor, weapon damage.
-# Left out: "Dropped by", durability, and set lines (those change as Wowhead learns more).
-def key(lines):return [(a,b) for a,b,c in lines if c in ("","2") and not a.startswith(("Durability","Sell Price"))]
+# Lines that count for a hotfix: stats, effects, item level, armor, weapon damage and
+# set bonuses. Left out: "Dropped by", durability and the set's piece list.
+def key(lines):return [(a,b) for a,b,c in lines if (c in ("","2") or (c=="0" and re.match(r"\(\d\) Set",a))) and not a.startswith(("Durability","Sell Price"))]
 
 changed=False;fresh=[]
 # 1. New items
