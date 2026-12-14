@@ -7,7 +7,8 @@ and keep news.json (the "What's new" list) up to date.
 - Hotfixes: re-reads the tooltips of the items in tips.json, a third of them per
   run (so each item is checked every few hours). A change in name, item level,
   stats or effects gets a "fix" entry listing the old and new lines, and fixes.json
-  keeps each item's latest hotfix with its full previous tooltip for comparing.
+  keeps each item's tooltip from before its first hotfix, for comparing.
+  Raid items (raid.json) are checked on every run.
 - When anything changed, bumps the build number so open pages reload."""
 import json,os,re,sys,time,urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -25,11 +26,12 @@ news=load("news.json",{"items":[]});fixes=load("fixes.json",{})
 FS={"head","neck","shoulder","back","chest","wrist","hands","waist","legs","feet","finger","trinket","ranged"}
 SLOTNAME={"1h":"One-hand","2h":"Two-hand","mh":"Main hand","oh":"Off hand","held":"Held in off-hand","shield":"Shield"}
 SCAN=int(os.environ.get("SCAN","600"));PARTS=int(os.environ.get("PARTS","3"));KEEP=30
-NOW=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
+NOW=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime());STAMP=int(time.time())
 
 def get(i):
   try:
-    req=urllib.request.Request(f"https://nether.wowhead.com/forever/tooltip/item/{i}",headers={"User-Agent":"gear-tracker-updater"})
+    # the query string skips Wowhead's CDN cache, which can hold a tooltip for 12 hours
+    req=urllib.request.Request(f"https://nether.wowhead.com/forever/tooltip/item/{i}?t={STAMP}",headers={"User-Agent":"gear-tracker-updater"})
     d=json.load(urllib.request.urlopen(req,timeout=20))
     return i,(d if "tooltip" in d else None)
   except Exception:return i,None
@@ -79,10 +81,13 @@ for i,d in fetch([i for i in ids if i not in items]):
   if not r:continue
   items[i]=r;tips[i]=tip(d);addset(i,d);changed=True
   if (r[4]>=50 or r[3]>=55) and r[0] not in names:fresh.append(entry("new",i,r))
-# 2. Hotfixes to known items, one slice per run
+# 2. Hotfixes to known items: every raid item each run, the rest one slice per run
+raid=load("raid.json",{"raids":[]})
+RAID={i for r in raid["raids"] for b in r["bosses"] for i in b["ids"]}|{i for r in raid["raids"] for b in r["bosses"] for t in b["tok"] for l in t["cls"].values() for i in l}
 known=sorted(tips,key=int);part=int(time.time()//3600)%PARTS
 nfix=0
-for i,d in fetch(known[part::PARTS]):
+check=sorted(set(known[part::PARTS])|(RAID&set(tips)),key=int)
+for i,d in fetch(check):
   if not d:continue
   old=tips[i];new=tip(d)
   if new==old:continue
@@ -94,7 +99,11 @@ for i,d in fetch(known[part::PARTS]):
     r=row(d) or items.get(i)
     if i in items and row(d):items[i]=row(d)
     fresh.append(entry("fix",i,r,old=gone,new=came));nfix+=1
-    fixes[i]={"at":NOW,"prev":old["l"],"old":gone,"new":came}  # latest hotfix per item, kept for tooltips
+    # keep the version from before the first hotfix we saw, so "Before" stays the original
+    base=fixes.get(i,{}).get("prev",old["l"]);kb=key(base)
+    fixes[i]={"at":NOW,"first":fixes.get(i,{}).get("first",NOW),"prev":base,
+      "old":[x[0]+(" "+x[1] if x[1] else "") for x in kb if x not in b],
+      "new":[x[0]+(" "+x[1] if x[1] else "") for x in b if x not in kb]}
   tips[i]=new;addset(i,d);changed=True
 # 3. Save
 if changed:
@@ -111,6 +120,6 @@ if changed:
   if nv>ov:
     json.dump({"v":nv},open(vp,"w"))
     ip=J("index.html");h=open(ip).read();open(ip,"w").write(h.replace(ov,nv))
-print(f"checked {len(ids)} new IDs (above {top}, plus {w}-{w+SCAN}) and {len(known[part::PARTS])} known items (part {part+1}/{PARTS}); "
+print(f"checked {len(ids)} new IDs (above {top}, plus {w}-{w+SCAN}) and {len(check)} known items (part {part+1}/{PARTS}); "
       f"{sum(e['k']=='new' for e in fresh)} new, {nfix} hotfixed")
 for e in fresh:print(e["k"],e["id"],e["n"],e.get("old",""),e.get("new",""))

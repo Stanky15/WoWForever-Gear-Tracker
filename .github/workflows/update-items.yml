@@ -1,7 +1,7 @@
 name: Update items and news
 on:
   schedule:
-    - cron: "23 * * * *"   # hourly
+    - cron: "23,53 * * * *"   # twice an hour; GitHub often delays or skips scheduled runs
   workflow_dispatch:
     inputs:
       ids:
