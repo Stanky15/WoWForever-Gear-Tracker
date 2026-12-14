@@ -126,7 +126,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .sheet .slot[aria-pressed=true]{background:#ffd10014;border-color:#ffd100}
 .sheet .sl-t small{color:#a99f88}
 .sheet .ic{border-color:#4a4a4a;box-shadow:0 0 0 1px #000,inset 0 0 6px #000}
-.sheet .tabs button,.sheet #editChar,.sheet #editW{background:#2a2418;border-color:#7a5a2e;color:#e8e2d0}
+.sheet .tabs button,.sheet #editChar,.sheet #editW,.sheet #wclUpd{background:#2a2418;border-color:#7a5a2e;color:#e8e2d0}
 .sheet .tabs button[aria-pressed=true]{background:#7a5a2e;border-color:#d4af6a;color:#fff}
 .sheet .center{background:radial-gradient(circle at 50% 30%,#d4af6a30,transparent 62%)}
 .sheet .center .spec{width:96px;height:96px;border-radius:50%;border:3px solid #d4af6a;box-shadow:0 0 30px #d4af6a66,0 0 0 2px #3a2a14;margin-top:6px}
@@ -142,7 +142,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
+ <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="wclNew" title="Bring in a character and their gear from Warcraft Logs">Import from Warcraft Logs</button><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
  <nav class="chars" id="chars" aria-label="Characters"></nav>
 </div></header>
 <div class="wrap" id="view"><div class="empty muted">Loading your characters…</div></div>
@@ -179,7 +179,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612130752").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612130752"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612140738").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612140738"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -290,6 +290,7 @@ function render(){{const c=charObj()||{};LBL.ranged={Priest:"Wand",Mage:"Wand",W
    <div class="meter">Raid BiS: <b>${nBis}</b> of ${nT}<div class="bar"><i style="width:${nBis/nT*100}%;background:var(--gold)"></i></div></div>
    <button id="editChar" style="min-height:30px;padding:2px 10px;font-size:13px">Edit character</button>
    <button id="editW" style="min-height:30px;padding:2px 10px;font-size:13px">Edit weights${myW()?" (custom)":""}</button>
+   <button id="wclUpd" style="min-height:30px;padding:2px 10px;font-size:13px" title="Pull this character's gear from their latest Warcraft Logs fight">Update from Warcraft Logs</button>
   </div>
   <div class="col right">${RIGHT.map(slotBtn).join("")}</div>
   <div class="weps">${BOT.map(slotBtn).join("")}</div>
@@ -421,7 +422,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612130752").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612140738").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -465,6 +466,103 @@ function slotForm(){const d=getSlot(cur.slot),e=d.eq||{},c=charObj()||{};let pic
  loadItems().then(()=>{note.textContent="";if(inp.value&&inp.value!==(e.name||""))search()}).catch(()=>{note.textContent="Couldn't load the item list. You can still type an item ID."});
  setTimeout(()=>inp.focus(),0);
 }
+// ---- Warcraft Logs import (web version only; inserted by make_site.py)
+const WCL={id:"01a27373-b46d-71e0-92b8-7a66d6d0715a",site:"https://forever.warcraftlogs.com",redirect:location.origin+location.pathname};
+WCL.auth=WCL.site+"/oauth/authorize";WCL.token=WCL.site+"/oauth/token";WCL.api=WCL.site+"/api/v2/user";
+const WSLUG={Normal:"normal",PvP:"pvp",Roleplay:"rp","RP-PvP":"rppvp",Hardcore:"hardcore"};
+// Warcraft Logs gear order -> tracker slots (3 shirt and 18 tabard are skipped)
+const WGEAR=["head","neck","shoulder",null,"chest","waist","legs","feet","wrist","hands","finger1","finger2","trinket1","trinket2","back","mainhand","offhand","ranged",null];
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function wclTok(){try{const t=JSON.parse(localStorage.getItem("gearTracker.wcl"));if(t&&t.exp>Date.now()+60000)return t.at}catch(e){}return null}
+async function wclLogin(p){
+ const v=b64u(crypto.getRandomValues(new Uint8Array(32))),ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))),st=b64u(crypto.getRandomValues(new Uint8Array(16)));
+ sessionStorage.setItem("gearTracker.pkce",JSON.stringify({v,st,p}));setStatus("Opening Warcraft Logs sign-in…");
+ location.href=WCL.auth+"?"+new URLSearchParams({client_id:WCL.id,redirect_uri:WCL.redirect,response_type:"code",code_challenge:ch,code_challenge_method:"S256",state:st})}
+async function wclReturn(){
+ const q=new URLSearchParams(location.search);if(!q.get("code")&&!q.get("error"))return;
+ let s=null;try{s=JSON.parse(sessionStorage.getItem("gearTracker.pkce"))}catch(e){}sessionStorage.removeItem("gearTracker.pkce");
+ history.replaceState(null,"",location.pathname+(s&&s.p&&s.p.char?"#"+s.p.char:""));
+ if(q.get("error")||!s||s.st!==q.get("state")){setStatus("Warcraft Logs sign-in was cancelled.");return}
+ try{const r=await fetch(WCL.token,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:WCL.id,code_verifier:s.v,redirect_uri:WCL.redirect,code:q.get("code")})});
+  const j=await r.json();if(!j.access_token)throw new Error(j.error_description||j.error||"no token returned");
+  localStorage.setItem("gearTracker.wcl",JSON.stringify({at:j.access_token,exp:Date.now()+(+j.expires_in||3600)*1000}));
+  const t0=Date.now(),go=()=>{if(s.p.char&&!chars.some(c=>c.id===s.p.char)&&Date.now()-t0<4000)return setTimeout(go,150);if(s.p.char)cur.char=s.p.char;wclRun(s.p)};go();
+ }catch(e){setStatus("Couldn't finish the Warcraft Logs sign-in ("+e.message+").")}}
+async function gql(query,variables){
+ const r=await fetch(WCL.api,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+wclTok()},body:JSON.stringify({query,variables})});
+ if(r.status===401){localStorage.removeItem("gearTracker.wcl");throw new Error("AUTH")}
+ const j=await r.json();if(j.errors&&!j.data)throw new Error(j.errors[0].message);return j.data}
+function wclPlayers(P){if(typeof P==="string")try{P=JSON.parse(P)}catch(e){return[]}
+ const root=(P&&P.data&&P.data.playerDetails)||(P&&P.playerDetails)||P||{};return Object.values(root).filter(Array.isArray).flat()}
+function wclSpec(cls,me){const C=CLASSES[cls];if(!C)return null;const n=x=>String(x||"").toLowerCase().replace(/[^a-z]/g,"");
+ const cand=[(me.icon||"").split("-")[1],...(me.specs||[]).map(s=>s&&(s.spec||s))].filter(Boolean);
+ const alias={guardian:"feral",warden:"feral",gladiator:"protection",justicar:"protection"};
+ for(const c of cand){const k=alias[n(c)]||n(c);const hit=Object.keys(C.specs).find(s=>n(s)===k);if(hit)return hit}return null}
+function wclParse(s){const m=String(s||"").match(/character\/([a-z]+)\/([^/?#]+)\/([^/?#]+)/i);
+ return m?{region:m[1].toLowerCase(),server:decodeURIComponent(m[2]).toLowerCase(),name:decodeURIComponent(m[3]).trim()}:null}
+function wclForm(c){
+ const w=(c&&c.wcl)||{},nm=w.name||(c&&c.name)||"",rg=w.region||"us",sv=w.server||WSLUG[(c&&c.realm)||"PvP"]||"pvp";
+ open(`<h3>${c?"Update "+esc(c.name)+" from":"Import from"} Warcraft Logs</h3>
+ <p class="note">Pulls the gear from your most recent logged fight on forever.warcraftlogs.com. It only fills the spec you played in that fight, so your other specs stay as they are. You'll sign in to Warcraft Logs the first time.</p>
+ <label>Character link (easiest)<input name="link" placeholder="https://forever.warcraftlogs.com/character/us/pvp/…" value=""></label>
+ <p class="note" style="margin-top:-4px">Or fill these in:</p>
+ <label>Name on Warcraft Logs<input name="name" value="${esc(nm)}" placeholder="First and last name"></label>
+ <div class="grid2"><label>Region<select name="region">${["us","eu","kr","tw","cn"].map(r=>`<option value="${r}" ${r===rg?"selected":""}>${r.toUpperCase()}</option>`).join("")}</select></label>
+ <label>Realm<input name="server" value="${esc(sv)}"></label></div><p class="note" id="wclErr"></p>`,fd=>{
+  const L=wclParse(fd.get("link")),p=L||{name:String(fd.get("name")||"").trim(),region:fd.get("region"),server:String(fd.get("server")||"").trim().toLowerCase()};
+  if(!p.name||!p.server){$("#wclErr").textContent="Add your character link, or a name and realm.";return false}
+  p.mode=c?"update":"new";if(c)p.char=c.id;setTimeout(()=>wclRun(p),0)})}
+async function wclRun(p){
+ if(!wclTok())return wclLogin(p);
+ setStatus(`Looking up ${p.name} on Warcraft Logs…`);
+ try{
+  const d=await gql(`query($n:String!,$s:String!,$r:String!){characterData{character(name:$n,serverSlug:$s,serverRegion:$r){name level classID faction{name} recentReports(limit:5){data{code startTime title}}}}}`,{n:p.name,s:p.server,r:p.region});
+  const ch=d&&d.characterData&&d.characterData.character;
+  if(!ch){setStatus(`Warcraft Logs has no "${p.name}" on ${p.region.toUpperCase()} ${p.server}. Paste the link from your character page there instead.`);return}
+  const reps=((ch.recentReports&&ch.recentReports.data)||[]).sort((a,b)=>b.startTime-a.startTime);
+  if(!reps.length){setStatus(`${ch.name} has no logs on Warcraft Logs yet.`);return}
+  for(const rep of reps){
+   const f=await gql(`query($c:String!){reportData{report(code:$c){fights{id startTime encounterID name}}}}`,{c:rep.code});
+   const fights=((f.reportData&&f.reportData.report&&f.reportData.report.fights)||[]).slice().reverse().slice(0,12);
+   for(const fi of fights){
+    const pd=await gql(`query($c:String!,$f:[Int]!){reportData{report(code:$c){playerDetails(fightIDs:$f,includeCombatantInfo:true)}}}`,{c:rep.code,f:[fi.id]});
+    const me=wclPlayers(pd.reportData.report.playerDetails).find(x=>String(x.name||"").toLowerCase()===String(ch.name||p.name).toLowerCase());
+    const gear=me&&me.combatantInfo&&me.combatantInfo.gear;
+    if(gear&&gear.some(g=>g&&+g.id))return wclApply(p,ch,me,gear,rep,fi)}}
+  setStatus(`Found ${ch.name}'s logs, but none of the recent fights recorded their gear. Make sure Advanced Combat Logging is on when you log.`)
+ }catch(e){if(e.message==="AUTH")return wclLogin(p);setStatus("Warcraft Logs lookup failed ("+e.message+").")}}
+async function wclApply(p,ch,me,gear,rep,fi){
+ const cls=Object.keys(CLASSES).find(k=>k.toLowerCase()===String(me.type||"").toLowerCase());
+ if(!cls){setStatus(`Couldn't tell ${me.name}'s class from the log.`);return}
+ const spec=wclSpec(cls,me);
+ if(!spec){setStatus(`Couldn't tell which ${cls} spec ${me.name} played in that log, so nothing was changed.`);return}
+ const when=new Date(fi&&rep.startTime?rep.startTime+(fi.startTime||0):rep.startTime).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+ const link={region:p.region,server:p.server,name:ch.name||p.name};
+ if(p.mode==="update"){const c=chars.find(x=>x.id===p.char);if(!c)return;
+  if(c.cls!==cls){setStatus(`That log is for a ${cls}, but ${c.name} is a ${c.cls}. Nothing was changed.`);return}
+  const o={...c,wcl:link};if(!(c.specs||[]).includes(spec))o.specs=[...(c.specs||[]),spec];save("characters/"+c.id,o);
+  return wclWrite(o,spec,gear,when,!(c.specs||[]).includes(spec))}
+ const fac=(ch.faction&&ch.faction.name)||"Horde",race=Object.keys(RACES[fac]||RACES.Horde).find(r=>(RACES[fac]||RACES.Horde)[r].includes(cls));
+ const realm=Object.keys(WSLUG).find(k=>WSLUG[k]===p.server)||"PvP";
+ const pre={name:link.name,cls,level:+ch.level||60,specs:[spec],game:"forever",realm,race,faction:fac,wcl:link};
+ const exist=chars.find(x=>x.name.toLowerCase()===pre.name.toLowerCase()&&x.cls===cls);
+ if(exist){const o={...exist,wcl:link};if(!(exist.specs||[]).includes(spec))o.specs=[...(exist.specs||[]),spec];save("characters/"+exist.id,o);cur.char=exist.id;return wclWrite(o,spec,gear,when,!(exist.specs||[]).includes(spec))}
+ setStatus(`Found ${pre.name}. Check the race and specs, then Save to bring in the ${spec} gear.`);
+ charForm(pre);const inner=onSave;onSave=fd=>{const r=inner(fd);if(r===false)return false;const c=charObj();if(c){if(!(c.specs||[]).includes(spec)){c.specs=[...c.specs,spec];save("characters/"+c.id,{...c})}setTimeout(()=>wclWrite(charObj(),spec,gear,when,false),0)}}}
+async function wclWrite(c,spec,gear,when,added){
+ await loadItems().catch(()=>null);
+ const keep=[cur.char,cur.spec];cur.char=c.id;cur.spec=spec;
+ const S=(LISTS._scores||{})[lkey("").replace(/__$/,"")]||{},miss=[];let n=0;const undo=[];
+ const got={};gear.forEach((g,i)=>{const k=WGEAR[g&&Number.isInteger(g.slot)&&g.slot>=0&&g.slot<19?g.slot:i];if(k&&g&&+g.id)got[k]=String(g.id)});
+ for(const [k] of SLOTS){const prev=slots[sid(c.id,spec,k)]||null;undo.push([k,prev?JSON.parse(JSON.stringify(prev)):null,c.id,spec]);
+  const id=got[k],d=getSlot(k);let eq={};
+  if(id){const m=itemInfo(id);eq=m?{...m,id}:{id};if(S[id]!=null)eq.score=S[id];if(!m)miss.push(id);n++}
+  saveSlot(k,{...d,eq,note:""})}
+ UNDO=undo;render();
+ $("#status").innerHTML=`Imported ${n} ${esc(spec)} items from your ${esc(when)} log${added?`, and added ${esc(spec)} to ${esc(c.name)}'s specs`:""}. Other specs weren't touched. <button type="button" id="undoHave" class="haveb">Undo</button>`;
+ if(miss.length)lookupItems(miss).then(()=>render())}
+
+setTimeout(wclReturn,0);
 function importForm(){
  open(`<h3>Import ${esc(cur.spec)} gear</h3><p class="note">Paste the export from the WoWSims Exporter addon (/wse). It sets what you're wearing in each slot, with icons and stats filled in.</p><label>Export text<textarea name="t" rows="8" required></textarea></label><p class="note" id="impErr"></p>`,fd=>{
   let o;try{o=JSON.parse(fd.get("t"))}catch(e){$("#impErr").textContent="That doesn't look like JSON. Copy the whole export.";return false}
@@ -528,6 +626,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  else if(t.id==="addChar"||t.id==="addChar2")charForm();
  else if(t.id==="editChar")charForm(charObj());
  else if(t.id==="editW")weightsForm();
+ else if(t.id==="wclNew")wclForm();
+ else if(t.id==="wclUpd"){const c=charObj();if(c)c.wcl?wclRun({...c.wcl,mode:"update",char:c.id}):wclForm(c)}
  else if(t.id==="editSlot")slotForm();
  else if(t.id==="imp"){if(charObj())importForm()}
 });
@@ -552,11 +652,11 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612130752").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612130752").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("sets.json?v=202612140738").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612140738").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612130752").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612140738").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -580,7 +680,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612130752";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-13 07:52 UTC</p>
+<script>(()=>{const B="202612140738";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 07:38 UTC</p>
 </body>
 </html>
