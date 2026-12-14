@@ -166,11 +166,30 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .chip img{border:1px solid var(--wgold);border-radius:3px}
 .chip[aria-pressed=true]{border-color:var(--wgold);box-shadow:0 0 8px #ffd10066,inset 0 0 10px #000}
 .chip b{font-family:Cinzel,Georgia,serif;color:var(--wtext)}
+/* Breaking news banner and What's new list */
+#newsBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px;padding:7px 10px;border:2px solid var(--wgold);border-radius:8px;background:linear-gradient(90deg,#3a0d08,#241007 60%,#1a1208);color:#f3e6c4;box-shadow:0 0 14px #c9a22740}
+#newsBar[hidden],#newsPanel[hidden]{display:none}
+#newsBar .nbTag{font-family:Cinzel,Georgia,serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:#1a0d00;background:linear-gradient(#ffe27a,#d39a1c);padding:2px 8px;border-radius:4px;animation:nbPulse 2.4s ease-in-out infinite}
+@keyframes nbPulse{50%{box-shadow:0 0 10px #ffd100}}
+@media (prefers-reduced-motion:reduce){#newsBar .nbTag{animation:none}}
+#newsBar .nbTxt{flex:1;min-width:200px}
+#newsBar .q1{color:#fff}#newsBar .q2{color:#1eff00}#newsBar .q3{color:#3d97ff}#newsBar .q4{color:#c58cff}#newsBar .q5{color:#ff8000}
+#newsBar .nbX{background:none;border:0;color:#f3e6c4;font-size:16px;cursor:pointer;padding:2px 6px}
+#newsPanel{margin:8px 0;padding:12px 14px;border:2px solid var(--wgold);border-radius:10px;background:var(--panel)}
+.nwHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.nwHead h2{margin:0;font-family:Cinzel,Georgia,serif;font-size:18px;color:var(--gold)}.nwHead button{margin-left:auto}
+.nwList{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 14px;max-height:60vh;overflow:auto}
+.nwRow{display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.nwBody{min-width:0;flex:1}.nwTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nwWhen{margin-left:auto;font-size:12px}.nwMeta{font-size:12px}
+.nwBadge{font-size:11px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:4px}.nwBadge.new{background:#1b7a39;color:#fff}.nwBadge.fix{background:#b45d00;color:#fff}
+.nwSub{margin:6px 0 0;font-size:13px}.nwTabs{margin:0}.nwLog{margin:10px 0 0;padding-left:0;list-style:none;max-height:60vh;overflow:auto;display:grid;gap:8px}.nwLog>li{padding:8px 10px;border:1px solid var(--line);border-radius:8px}.nwLog ul{margin:4px 0 0;padding-left:20px}.nwLog ul li{margin:2px 0}
+.nwCh{font-size:12px;margin-top:3px}.nwOld{color:light-dark(#b3261e,#ff8a80);text-decoration:line-through}.nwNew{color:var(--ok)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="wclNew" title="Bring in a character and their gear from Warcraft Logs">Import from Warcraft Logs</button><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
+ <div id="newsBar" role="status" hidden></div>
+ <div class="top"><h1>Stanky&#39;s WoW: Forever Pre-BiS / BiS Tracker</h1><div class="row"><span id="status">Connecting…</span><button id="newsBtn" class="pri" aria-expanded="false" title="New items and hotfixes from WoW: Forever">What&#39;s new</button><button id="bak" title="Save all your characters and gear to a file">Backup</button><button id="rst" title="Load a backup file">Restore</button><input type="file" id="rstF" accept=".json,application/json" hidden><button id="wclNew" title="Bring in a character and their gear from Warcraft Logs">Import from Warcraft Logs</button><button id="imp">Import gear</button><button id="addChar">Add character</button></div></div>
+ <section id="newsPanel" hidden aria-label="What's new"></section>
  <nav class="chars" id="chars" aria-label="Characters"></nav>
 </div></header>
 <div class="wrap" id="view"><div class="empty muted">Loading your characters…</div></div>
@@ -207,7 +226,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612140839").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612140839"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612140918").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612140918"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -450,7 +469,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612140839").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612140918").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -656,7 +675,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  else if(t.id==="editW")weightsForm();
  else if(t.id==="wclNew")wclForm();
  else if(t.id==="wclUpd"){const c=charObj();if(c)c.wcl?wclRun({...c.wcl,mode:"update",char:c.id}):wclForm(c)}
- else if(t.id==="wclReq"){const c=charObj();if(c&&db){const w=c.wcl||{};db.doc("wclreq/"+c.id).set({char:c.id,name:w.name||c.name,region:w.region||"us",server:w.server||({Normal:"normal",PvP:"pvp",Roleplay:"rp","RP-PvP":"rppvp",Hardcore:"hardcore"})[c.realm]||"pvp",at:new Date().toISOString()}).then(()=>setStatus(`Queued ${c.name} for a Warcraft Logs update. Claude pulls it in during the daily run, or ask Claude in chat to do it now.`)).catch(()=>setStatus("Couldn't queue the update."))}}
+ else if(t.id==="wclReq"){const c=charObj();if(c&&db){const w=c.wcl||{};db.doc("wclreq/"+c.id).set({char:c.id,name:w.name||c.name,region:w.region||"us",server:w.server||({Normal:"normal",PvP:"pvp",Roleplay:"rp","RP-PvP":"rppvp",Hardcore:"hardcore"})[c.realm]||"pvp",at:new Date().toISOString()}).then(()=>setStatus(`Queued ${c.name} for a Warcraft Logs update. Claude pulls it in within the hour, or ask Claude in chat to do it now.`)).catch(()=>setStatus("Couldn't queue the update."))}}
  else if(t.id==="editSlot")slotForm();
  else if(t.id==="imp"){if(charObj())importForm()}
 });
@@ -681,11 +700,47 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612140839").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612140839").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("sets.json?v=202612140918").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612140918").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("news.json?v=202612140918").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
+fetch("changelog.json?v=202612140918").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
+// ---- Breaking news: new items and hotfixes (news.json, updated hourly) ----
+let NEWS={items:[]},NEWSSEEN=null,CLOG={items:[]},NEWSTAB="items";
+try{NEWSSEEN=localStorage.getItem("gearTracker.newsSeen")}catch(e){}
+const newsAgo=t=>{const m=Math.max(0,(Date.now()-Date.parse(t))/6e4);return m<60?Math.max(1,Math.round(m))+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+function newsUnseen(){const since=NEWSSEEN||new Date(Date.now()-3*864e5).toISOString();return (NEWS.items||[]).filter(e=>e.at>since)}
+function newsMark(){const t=(NEWS.items||[]).reduce((a,e)=>e.at>a?e.at:a,"");if(!t)return;NEWSSEEN=t;try{localStorage.setItem("gearTracker.newsSeen",t)}catch(e){}}
+function newsDraw(){
+ const bar=document.getElementById("newsBar"),pan=document.getElementById("newsPanel");if(!bar)return;
+ const u=newsUnseen(),nN=u.filter(e=>e.k==="new").length,nF=u.length-nN;
+ if(u.length&&pan.hidden){
+  const parts=[];if(nN)parts.push(`${nN} new item${nN>1?"s":""} discovered`);if(nF)parts.push(`${nF} item${nF>1?"s":""} hotfixed`);
+  const names=u.slice(0,2).map(e=>`<span class="q${+e.q||1}">${esc(e.n)}</span>`).join(", ")+(u.length>2?` and ${u.length-2} more`:"");
+  bar.innerHTML=`<span class="nbTag">Breaking news</span><span class="nbTxt">${parts.join(" and ")}: ${names}</span><button type="button" id="newsOpen" class="pri">See what&#39;s new</button><button type="button" id="newsX" class="nbX" title="Dismiss" aria-label="Dismiss">✕</button>`;
+  bar.hidden=false}else bar.hidden=true;
+ if(!pan.hidden)pan.innerHTML=newsList();
+}
+function newsList(){
+ const L=NEWS.items||[];
+ const rows=L.map(e=>{
+  const it={id:e.id,name:e.n,icon:e.ic,q:e.q};
+  const meta=[e.sl,e.ty,e.il?"item level "+e.il:""].filter(Boolean).map(esc).join(" · ");
+  const ch=e.k==="fix"?`<div class="nwCh">${(e.old||[]).map(x=>`<div class="nwOld">− ${esc(x)}</div>`).join("")}${(e.new||[]).map(x=>`<div class="nwNew">+ ${esc(x)}</div>`).join("")}</div>`:"";
+  return `<li class="nwRow">${icHtml(it,"chest")}<div class="nwBody"><div class="nwTop"><span class="nwBadge ${e.k==="fix"?"fix":"new"}">${e.k==="fix"?"Hotfix":"New"}</span><b class="q${+e.q||1}">${esc(e.n)}</b><span class="muted nwWhen" title="${esc(e.at)}">${newsAgo(e.at)}</span></div><div class="muted nwMeta">${meta}</div>${ch}</div></li>`}).join("");
+ const tabs=`<div class="seg nwTabs"><button type="button" data-nwtab="items" aria-pressed="${NEWSTAB==="items"}">New items and hotfixes</button><button type="button" data-nwtab="log" aria-pressed="${NEWSTAB==="log"}">Tracker update log</button></div>`;
+ if(NEWSTAB==="log"){const C=CLOG.items||[];return `<div class="nwHead"><h2>What&#39;s new</h2>${tabs}<button type="button" id="newsClose" class="pri">Close</button></div><p class="muted nwSub">Changes to the tracker itself, newest first.</p>`+(C.length?`<ol class="nwLog">${C.map(c=>`<li><div class="nwTop"><b>${esc(c.t)}</b><span class="muted nwWhen">${esc(new Date(c.d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))}</span></div><ul>${(c.x||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol>`:`<p class="muted">No updates logged yet.</p>`)}
+ return `<div class="nwHead"><h2>What&#39;s new</h2>${tabs}<button type="button" id="newsClose" class="pri">Close</button></div><p class="muted nwSub">The last ${L.length||30} new WoW: Forever items and hotfixes, checked every hour. Hover an item for its tooltip.</p>`+(rows?`<ul class="nwList">${rows}</ul>`:`<p class="muted">Nothing new yet. The tracker checks for new items and hotfixes every hour.</p>`);
+}
+function newsToggle(open){const pan=document.getElementById("newsPanel"),b=document.getElementById("newsBtn");pan.hidden=!open;b&&b.setAttribute("aria-expanded",String(open));if(open){newsMark();pan.innerHTML=newsList()}newsDraw();if(open)pan.scrollIntoView({block:"nearest"})}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.nwtab){NEWSTAB=t.dataset.nwtab;document.getElementById("newsPanel").innerHTML=newsList()}
+ else if(t.id==="newsBtn")newsToggle(document.getElementById("newsPanel").hidden);
+ else if(t.id==="newsOpen")newsToggle(true);
+ else if(t.id==="newsClose")newsToggle(false);
+ else if(t.id==="newsX"){newsMark();newsDraw()}});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612140839").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612140918").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -709,7 +764,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612140839";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 08:39 UTC</p>
+<script>(()=>{const B="202612140918";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 09:18 UTC</p>
 </body>
 </html>

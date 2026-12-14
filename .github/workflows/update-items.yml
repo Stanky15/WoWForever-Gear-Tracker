@@ -1,7 +1,7 @@
-name: Update item list
+name: Update items and news
 on:
   schedule:
-    - cron: "23 11 * * *"   # daily, about 3:23 AM Pacific
+    - cron: "23 * * * *"   # hourly
   workflow_dispatch:
     inputs:
       ids:
@@ -22,8 +22,10 @@ jobs:
           IDS: ${{ github.event.inputs.ids }}
       - name: Commit if changed
         run: |
-          if git diff --quiet items.json sets.json; then echo "No new items."; exit 0; fi
+          git add news.json; if git diff --cached --quiet && git diff --quiet; then echo "No changes."; exit 0; fi
           git config user.name "gear-tracker-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Add new WoW Forever items"
+          git commit -am "New WoW Forever items and hotfixes"
+          # if the site was rebuilt meanwhile, retry next hour instead of clashing
+          git pull --rebase -q || { git rebase --abort; echo "Main moved on; will retry next hour."; exit 0; }
           git push
