@@ -191,6 +191,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .nwBadge{font-size:11px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:4px}.nwBadge.new{background:#1b7a39;color:#fff}.nwBadge.fix{background:#b45d00;color:#fff}
 .nwSub{margin:6px 0 0;font-size:13px}.nwTabs{margin:0}.nwLog{margin:10px 0 0;padding-left:0;list-style:none;max-height:60vh;overflow:auto;display:grid;gap:8px}.nwLog>li{padding:8px 10px;border:1px solid var(--line);border-radius:8px}.nwLog ul{margin:4px 0 0;padding-left:20px}.nwLog ul li{margin:2px 0}
 .bfT{display:flex;flex-direction:column;gap:1px;font-size:13px;margin:2px 0 4px}.bfR{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:baseline}.bfK{color:#ddd}.bfO{color:#ff7b6e;text-decoration:line-through;text-align:right}.bfA{color:#999}.bfN{color:#7dff8a;font-weight:600}.bfR .bfN.dn{color:#ffa94d}.bfSrc{font-size:11px;color:#aaa;margin-top:4px;line-height:1.35}.bfSrc a{color:#8fc7ff}
+.gd{display:block;color:#ffd36b;font-weight:600}
 .nwCh{font-size:12px;margin-top:3px}.nwOld{color:light-dark(#b3261e,#ff8a80);text-decoration:line-through}.nwNew{color:var(--ok)}
 /* Raid loot section */
 #raidBtn[aria-expanded=true],.menuBtn[aria-expanded=true]{filter:brightness(1.25);box-shadow:0 0 12px #ffd10088}
@@ -261,7 +262,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612160430").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612160430"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612160448").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612160448"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -280,7 +281,7 @@ function getSlot(sl){const k=sid(cur.char,cur.spec,sl),b=LISTS[lkey(sl)]||LISTS[
   const t=l=>l.length?l[Math.min(idx,l.length-1)]:undefined;o.pre=t(o.preList);o.bis=t(o.raidList);if(!o.pre)delete o.pre;if(!o.bis)delete o.bis}
  if(o.eq&&o.eq.id&&(!o.eq.icon||!o.eq.name)){const m=itemInfo(o.eq.id);if(m)o.eq={...m,...o.eq,icon:o.eq.icon||m.icon,name:o.eq.name||m.name,q:o.eq.q||m.q,ilvl:o.eq.ilvl||m.ilvl}}
  const base=sl.replace(/[12]$/,""),mw=myW();
- if(mw&&b.preList){const rs=l=>l.map(e=>({...e,score:textScore(e.id,base,mw)}));o.preList=rs(o.preList);o.raidList=rs(o.raidList).sort((a,b)=>(b.score||0)-(a.score||0));
+ if(mw&&b.preList){const rs=l=>l.map(e=>({...e,score:textScore(e.id,base,mw)}));o.preList=rs(o.preList);o.raidList=rs(o.raidList).sort((a,b)=>(!!b.guide-!!a.guide)||(b.score||0)-(a.score||0));
   const t=l=>l.length?l[Math.min(idx,l.length-1)]:undefined;o.pre=t(o.preList);o.bis=t(o.raidList);if(!o.pre)delete o.pre;if(!o.bis)delete o.bis}
  if(o.eq&&o.eq.id){const S=(LISTS._scores||{})[wkey()]||{},v=S[String(o.eq.id)];o.eq={...o.eq};
   if(mw)o.eq.score=textScore(o.eq.id,base,mw);
@@ -397,7 +398,7 @@ function itemRow(sl,it,i,d,opt){
  const src=it.kind==="raid"||it.kind==="dungeon"?`${it.boss} · ${it.zone}`:it.boss;
  const right=opt.self?"":mine?`<span class="dl up">${wearing?"Wearing":"Have"}</span>`:dl==null?`<span class="dl dn">${it.score==null?"not scored":"—"}</span>`:`<span class="dl ${dl>0?"up":"dn"}">${dl>0?"+":""}${dl}</span>`;
  return `<div class="it">${opt.rank?`<span class="rank ${i===0?"r1":""}">${i+1}</span>`:""}${icHtml(it,EMPTY[sl],"",sl)}
- <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small>${it.t05&&!opt.self?t05Note(it,d):""}${setNote(sl,it,opt.self)}</span>
+ <span class="tx">${l?`<a class="q${+it.q||1}" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(it.name||"Item "+it.id)}</b></a>`:`<b>${esc(it.name)}</b>`}<small>${opt.slotName?esc(LBL[sl])+" · ":""}${esc(src||"")}${it.ilvl?" · ilvl "+esc(it.ilvl):""}${it.two?" · two-hand":""}</small>${it.guide&&!opt.self?`<small class="gd">Guide BiS · ${esc(it.guide.join(", "))}</small>`:""}${it.t05&&!opt.self?t05Note(it,d):""}${setNote(sl,it,opt.self)}</span>
  ${right}${opt.check&&!wearing?`<button type="button" class="haveb" data-have="${esc(it.id)}" data-sl="${sl}" title="${mine?"Put this back on":"I have this. Equip it on my character sheet."}">${mine?"Equip":"Have it"}</button>${mine?`<button type="button" class="haveb" data-unhave="${esc(it.id)}" data-sl="${sl}" title="I don't have this" aria-label="I don't have this">✕</button>`:""}`:""}</div>`;
 }
 function t05Note(it,d){const t=it.t05,t0=t.t0&&(ITEM[t.t0]||itemInfo(t.t0)),own=t.t0&&(has(d,t.t0)||(d.eq&&String(d.eq.id)===String(t.t0)));
@@ -419,7 +420,7 @@ function focus(){
  <div class="box">${e.id?itemRow(sl,{...e,kind:"",boss:"Equipped now"},0,d,{self:1}):`<p class="muted">Nothing equipped${d.note?". "+esc(d.note):""}</p>`}</div>
  <h4 style="margin:0">Pre-raid contenders</h4><p class="sub">Ranked by the community BiS guides. The number is the gain over what you wear now.</p>
  ${preTop(d).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
- <h4 style="margin:12px 0 0">Raid contenders <span class="muted" style="font-weight:400">(provisional)</span></h4><p class="sub">Ranked by stat score until raid BiS guides are published.</p>
+ <h4 style="margin:12px 0 0">Raid contenders</h4><p class="sub">The published raid BiS guides' picks come first, marked Guide BiS. Other drops follow, ranked by stat score.</p>
  ${(d.raidList||[]).slice(0,NRAID).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No raid drop beats your pre-raid options here yet.</p>`}
  <div class="row" style="margin-top:10px"><button id="editSlot">Edit equipped item</button></div>`;
 }
@@ -515,7 +516,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612160430").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612160448").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -752,13 +753,13 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612160430").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612160430").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
-fetch("news.json?v=202612160430").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
-fetch("changelog.json?v=202612160430").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
-fetch("fixes.json?v=202612160430").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
-fetch("buffs.json?v=202612160430").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
-fetch("raid.json?v=202612160430").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
+fetch("sets.json?v=202612160448").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612160448").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("news.json?v=202612160448").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
+fetch("changelog.json?v=202612160448").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
+fetch("fixes.json?v=202612160448").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
+fetch("buffs.json?v=202612160448").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
+fetch("raid.json?v=202612160448").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
 // ---- Raid loot: every Phase 1 drop, before and after hotfixes ----
 const tipLines=(L,mark,cls)=>(L||[]).filter(([l,r,c])=>c!=="g").map(([l,r,c])=>`<div class="r c${esc(c)}${mark&&mark.has(l+(r?" "+r:""))?" "+cls:""}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("");
 function raidCard(id){
@@ -892,7 +893,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="newsX"){newsMark();newsDraw()}});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612160430").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612160448").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -916,7 +917,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612160430";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-14 23:02 UTC</p>
+<script>(()=>{const B="202612160448";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-16 04:48 UTC</p>
 </body>
 </html>

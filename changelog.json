@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-15",
+   "t": "Raid BiS from the published guides",
+   "x": [
+    "Raid lists for all 27 specs now put the picks from the new raid BiS guides first, marked \"Guide BiS\" with the guide's name. The tracker's raid BiS for each slot is now that pick.",
+    "Sources: BisBeard's Phase 1 lists for every class, plus Wowhead's Shadow Priest and Feral Druid lists and Conquest Capped's Feral list. When guides disagree, each pick is shown.",
+    "Taldramir, the Whispering Wood (a healer staff from a Hyjal Summit quest chain) isn't on Wowhead yet, so healer main hands still use the stat ranking."
+   ]
+  },
+  {
    "d": "2026-12-14",
    "t": "Today's raid buffs, side by side",
    "x": [
