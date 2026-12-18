@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-18",
+   "t": "Recommended enchants for every slot",
+   "x": [
+    "Open any slot to see the enchant the BiS guides recommend for your spec, with its effect.",
+    "Picks come from BisBeard's Phase 1 guides for all 27 specs. Feral shows the bear tank enchant as an alternative where it differs.",
+    "The nightly check re-reads the guides and updates these too."
+   ]
+  },
+  {
    "d": "2026-12-16",
    "t": "Taldramir added for healers",
    "x": [

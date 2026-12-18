@@ -191,7 +191,7 @@ fieldset.specs{border:1px solid var(--line);border-radius:10px;padding:6px 10px 
 .nwBadge{font-size:11px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:4px}.nwBadge.new{background:#1b7a39;color:#fff}.nwBadge.fix{background:#b45d00;color:#fff}
 .nwSub{margin:6px 0 0;font-size:13px}.nwTabs{margin:0}.nwLog{margin:10px 0 0;padding-left:0;list-style:none;max-height:60vh;overflow:auto;display:grid;gap:8px}.nwLog>li{padding:8px 10px;border:1px solid var(--line);border-radius:8px}.nwLog ul{margin:4px 0 0;padding-left:20px}.nwLog ul li{margin:2px 0}
 .bfT{display:flex;flex-direction:column;gap:1px;font-size:13px;margin:2px 0 4px}.bfR{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:baseline}.bfK{color:#ddd}.bfO{color:#ff7b6e;text-decoration:line-through;text-align:right}.bfA{color:#999}.bfN{color:#7dff8a;font-weight:600}.bfR .bfN.dn{color:#ffa94d}.bfSrc{font-size:11px;color:#aaa;margin-top:4px;line-height:1.35}.bfSrc a{color:#8fc7ff}
-.gd{display:block;color:#ffd36b;font-weight:600}
+.gd{display:block;color:#ffd36b;font-weight:600}.ench{padding:6px 10px;line-height:1.5}.ench .en{color:#137a00}
 .nwCh{font-size:12px;margin-top:3px}.nwOld{color:light-dark(#b3261e,#ff8a80);text-decoration:line-through}.nwNew{color:var(--ok)}
 /* Raid loot section */
 #raidBtn[aria-expanded=true],.menuBtn[aria-expanded=true]{filter:brightness(1.25);box-shadow:0 0 12px #ffd10088}
@@ -262,7 +262,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612180626").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612180626"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612180753").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612180753"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -317,7 +317,7 @@ const defW=()=>(LISTS._weights||{})[wkey()]||null;
 function myW(){const c=charObj();return c&&c.weights&&c.weights[cur.spec]||null}
 function textScore(id,sl,W){const s=itemStats(id);if(!s)return null;const v=scoreStats(s,W||myW()||defW(),sl);return v>0?v:null}
 let SETS={s:{},i:{}};const SBMEMO={};
-let NEWS={items:[]},NEWSSEEN=null,CLOG={items:[]},NEWSTAB="items",FIXES={},BUFFS={items:{}},RAID=null,RAIDVIEW=false,RAIDZ=0,RAIDHF=false,RAIDB=0,RAIDCLS=null;
+let NEWS={items:[]},NEWSSEEN=null,CLOG={items:[]},NEWSTAB="items",FIXES={},BUFFS={items:{}},ENCH={specs:{}},RAID=null,RAIDVIEW=false,RAIDZ=0,RAIDHF=false,RAIDB=0,RAIDCLS=null;
 function setBonusStats(t){return SBMEMO[t]??=statsFromText(t.replace(/Increases (Stamina|Intellect|Spirit|Strength|Agility) by (\d+)/g,"+$2 $1"))}
 function wornSets(ov){const C={},seen=new Set();for(const [sl] of SLOTS){let id=ov&&sl in ov?ov[sl]:(getSlot(sl).eq||{}).id;if(!id)continue;id=String(id);const st=SETS.i[id];if(!st||seen.has(id))continue;seen.add(id);C[st]=(C[st]||0)+1}return C}
 function setVal(C,W){let v=0;for(const st in C){const S=SETS.s[st];if(!S)continue;for(const[n,t]of S.b)if(C[st]>=n)v+=scoreStats(setBonusStats(t),W,"")||0}return v}
@@ -414,10 +414,15 @@ function t05Box(){const P=[];for(const [sl] of SLOTS){const d=getSlot(sl),e=(d.p
  return `<div class="box t05box"><b>Tier 0.5 quest chain</b> <span class="muted">${done.length}/8 upgraded · ${inhand.length} Tier 0 piece${inhand.length===1?"":"s"} ready to turn in</span><br>
  <small>${nx?`Next: stage ${nx} (${esc(nxs[0].e.t05.quest)}) for your ${esc(nxs.map(o=>o.e.t05.needs).join(" and "))}. `:"Set complete. "}${ups} of the pieces you still need beat what you wear. The 6-piece bonus adds ${esc(b.b6)} (about ${esc(b.v6)} score). Upgrade numbers count it once you'd reach 6.</small>
  <details ${done.length<8?"open":""}><summary>Tier 0 check-off list</summary><ul class="t0list">${rows}</ul><small class="muted">Tick a Tier 0 piece when you get it. It's saved for every spec on this character. Mark a 0.5 piece with "Have it" once you've upgraded it.</small></details></div>`}
+function enchBox(sl){const c=charObj()||{},k=`${slug(c.cls||"")}__${slug(cur.spec||"")}`,o=(ENCH.specs[k]||{})[sl];
+ if(!o)return `<div class="box ench"><b>Recommended enchant</b> <span class="muted">None. The guides don't enchant this slot.</span></div>`;
+ const one=(x,lab)=>`${lab?`<span class="muted">${esc(lab)}:</span> `:""}<b class="en">${esc(x.n)}</b>${x.e?` <span class="muted">(${esc(x.e)})</span>`:""}`;
+ return `<div class="box ench"><b>Recommended enchant</b><br>${o.n?one(o):""}${(o.alt||[]).map(a=>`${o.n?"<br>":""}${one(a,a.why)}`).join("")}<small class="gd">Guide pick · ${esc(o.src||"")}</small></div>`}
 function focus(){
  const sl=cur.slot,d=getSlot(sl),e=d.eq||{};
  return `<div class="hd"><h3>${LBL[sl]}</h3><button id="closeSlot">Back to farm list</button></div>
  <div class="box">${e.id?itemRow(sl,{...e,kind:"",boss:"Equipped now"},0,d,{self:1}):`<p class="muted">Nothing equipped${d.note?". "+esc(d.note):""}</p>`}</div>
+ ${enchBox(sl)}
  <h4 style="margin:0">Pre-raid contenders</h4><p class="sub">Ranked by the community BiS guides. The number is the gain over what you wear now.</p>
  ${preTop(d).map((it,i)=>itemRow(sl,it,i,d,{rank:1,check:1})).join("")||`<p class="muted">No list yet.</p>`}
  <h4 style="margin:12px 0 0">Raid contenders</h4><p class="sub">The published raid BiS guides' picks come first, marked Guide BiS. Other drops follow, ranked by stat score.</p>
@@ -516,7 +521,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612180626").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612180753").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -753,13 +758,14 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612180626").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612180626").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
-fetch("news.json?v=202612180626").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
-fetch("changelog.json?v=202612180626").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
-fetch("fixes.json?v=202612180626").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
-fetch("buffs.json?v=202612180626").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
-fetch("raid.json?v=202612180626").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
+fetch("sets.json?v=202612180753").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612180753").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("news.json?v=202612180753").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
+fetch("changelog.json?v=202612180753").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
+fetch("fixes.json?v=202612180753").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
+fetch("enchants.json?v=202612180753").then(r=>r.json()).then(j=>{ENCH=j&&j.specs?j:{specs:{}};render()}).catch(()=>{});
+fetch("buffs.json?v=202612180753").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
+fetch("raid.json?v=202612180753").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
 // ---- Raid loot: every Phase 1 drop, before and after hotfixes ----
 const tipLines=(L,mark,cls)=>(L||[]).filter(([l,r,c])=>c!=="g").map(([l,r,c])=>`<div class="r c${esc(c)}${mark&&mark.has(l+(r?" "+r:""))?" "+cls:""}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("");
 function raidCard(id){
@@ -893,7 +899,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="newsX"){newsMark();newsDraw()}});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612180626").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612180753").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -917,7 +923,7 @@ $("#rstF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612180626";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-17 09:49 UTC</p>
+<script>(()=>{const B="202612180753";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-18 07:53 UTC</p>
 </body>
 </html>
