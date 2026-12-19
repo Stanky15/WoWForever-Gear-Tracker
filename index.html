@@ -262,7 +262,7 @@ const GAMES={forever:["WoW: Forever","forever"],classic:["Classic Era","classic"
 const KIND={dungeon:"Dungeons",quest:"Quests",craft:"Crafting",vendor:"Vendors",rep:"Reputation and PvP",world:"World drops and auction house",raid:"Raids"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG")return;const m=(t.getAttribute("src")||"").match(/^icons\/([a-z0-9_]+)\.jpg$/);if(m&&!t.dataset.fb&&m[1]!=="inv_misc_questionmark"){t.dataset.fb=1;t.src="https://wow.zamimg.com/images/wow/icons/large/"+m[1]+".jpg"}else if(t.dataset.fb!=="2"){t.dataset.fb="2";t.src="icons/inv_misc_questionmark.jpg"}},true);
-let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612190520").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612190520"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
+let ICONS={};function loadSprite(n){return fetch(n+".json?v=202612190736").then(r=>r.json()).then(m=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=m.size;const x=c.getContext("2d");for(const k in m.idx){if(ICONS[k])continue;const i=m.idx[k];x.clearRect(0,0,m.size,m.size);x.drawImage(im,(i%m.cols)*m.size,Math.floor(i/m.cols)*m.size,m.size,m.size,0,0,m.size,m.size);ICONS[k]=c.toDataURL("image/jpeg",.9)}ok()};im.onerror=no;im.src=n+".jpg?v=202612190736"}))}const ico=n=>{const k=String(n||"inv_misc_questionmark").replace(/[^a-z0-9_]/gi,"");return ICONS[k]||"icons/"+k+".jpg"};
 const $=s=>document.querySelector(s);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NPRE=4,NRAID=8;const preTop=d=>(d.preList||[]).filter((e,i)=>i<NPRE||e.t05);let UNDO=null,db=null,chars=[],slots={},LISTS={},TIPS={},cur={char:null,spec:null,slot:null,farm:"pre",zone:{pre:"",raid:""}};
@@ -414,10 +414,10 @@ function t05Box(){const P=[];for(const [sl] of SLOTS){const d=getSlot(sl),e=(d.p
  return `<div class="box t05box"><b>Tier 0.5 quest chain</b> <span class="muted">${done.length}/8 upgraded · ${inhand.length} Tier 0 piece${inhand.length===1?"":"s"} ready to turn in</span><br>
  <small>${nx?`Next: stage ${nx} (${esc(nxs[0].e.t05.quest)}) for your ${esc(nxs.map(o=>o.e.t05.needs).join(" and "))}. `:"Set complete. "}${ups} of the pieces you still need beat what you wear. The 6-piece bonus adds ${esc(b.b6)} (about ${esc(b.v6)} score). Upgrade numbers count it once you'd reach 6.</small>
  <details ${done.length<8?"open":""}><summary>Tier 0 check-off list</summary><ul class="t0list">${rows}</ul><small class="muted">Tick a Tier 0 piece when you get it. It's saved for every spec on this character. Mark a 0.5 piece with "Have it" once you've upgraded it.</small></details></div>`}
-function enchBox(sl){const c=charObj()||{},k=`${slug(c.cls||"")}__${slug(cur.spec||"")}`,o=(ENCH.specs[k]||{})[sl];
+function enchBox(sl){const c=charObj()||{},k=`${slug(c.cls||"")}__${slug(cur.spec||"")}`,o=enchPick(sl,ENCH.specs[k]||{});
  if(!o)return `<div class="box ench"><b>Recommended enchant</b> <span class="muted">None. The guides don't enchant this slot.</span></div>`;
  const one=(x,lab)=>`${lab?`<span class="muted">${esc(lab)}:</span> `:""}<b class="en" data-etip="${esc(x.n)}" tabindex="0">${esc(x.n)}</b>${x.e?` <span class="muted">(${esc(x.e)})</span>`:""}`;
- return `<div class="box ench"><b>Recommended enchant</b><br>${o.n?one(o):""}${(o.alt||[]).map(a=>`${o.n?"<br>":""}${one(a,a.why)}`).join("")}${o.n&&getSlot(sl).ench===o.n?' <b class="ok">✓ applied</b>':""}<small class="gd">Guide pick · ${esc(o.src||"")}</small></div>`}
+ return `<div class="box ench"><b>Recommended enchant</b><br>${o.n?one(o):""}${o.why1?`<br><small class="muted">${esc(o.why1)}</small>`:""}${(o.alt||[]).map(a=>`${o.n?"<br>":""}${one(a,a.why)}`).join("")}${o.n&&getSlot(sl).ench===o.n?' <b class="ok">✓ applied</b>':""}<small class="gd">Guide pick · ${esc(o.src||"")}</small></div>`}
 function focus(){
  const sl=cur.slot,d=getSlot(sl),e=d.eq||{};
  return `<div class="hd"><h3>${LBL[sl]}</h3><button id="closeSlot">Back to farm list</button></div>
@@ -432,11 +432,14 @@ function focus(){
 function farmSeg(mode){const t5=SLOTS.some(([sl])=>(getSlot(sl).preList||[]).some(x=>x.t05));
  return `<div class="seg" role="group" aria-label="List"><button data-farm="pre" aria-pressed="${mode==="pre"}">Pre-raid</button><button data-farm="raid" aria-pressed="${mode==="raid"}">Raid</button>${t5?`<button data-farm="t05" aria-pressed="${mode==="t05"}">Tier 0.5</button>`:""}${enchSpec()?`<button data-farm="ench" aria-pressed="${mode==="ench"}">Enchants</button>`:""}</div>`}
 function enchSpec(){const c=charObj()||{};return ENCH.specs[`${slug(c.cls||"")}__${slug(cur.spec||"")}`]||null}
+function enchPick(sl,E){const o=E[sl];if(!o||!o.one)return o;const e=getSlot(sl).eq,two=e&&e.id&&(e.two||TWO.has(String(e.id))||(ITEM[e.id]||{}).two);
+ if(e&&e.id&&!two)return {...o.one,src:o.src,why1:o.one.why,alt:[{n:o.n,e:o.e,why:"With a two-hand weapon"}]};
+ return {...o,alt:[...(o.alt||[]),{n:o.one.n,e:o.one.e,why:"With a one-hand weapon"}]}}
 function enchView(){const E=enchSpec()||{},rows=[],buy={};let done=0;
- for(const [sl] of SLOTS){const o=E[sl];if(!o)continue;const d=getSlot(sl),on=!!o.n&&d.ench===o.n;if(on)done++;
+ for(const [sl] of SLOTS){const o=enchPick(sl,E);if(!o)continue;const d=getSlot(sl),on=!!o.n&&d.ench===o.n;if(on)done++;
   if(!on&&o.n){(buy[o.n]??={n:o.n,e:o.e,sl:[]}).sl.push(LBL[sl])}
   const alt=(o.alt||[]).map(a=>`<br><small><span class="muted">${esc(a.why)}:</span> <span class="en2" data-etip="${esc(a.n)}" tabindex="0">${esc(a.n)}</span>${a.e?` <span class="muted">(${esc(a.e)})</span>`:""}</small>`).join("");
-  rows.push(`<li class="${on?"done":""}"><button class="lnk" data-s="${sl}">${LBL[sl]}</button><span><b class="en" data-etip="${esc(o.n)}" tabindex="0">${esc(o.n)}</b>${o.e?` <span class="muted">(${esc(o.e)})</span>`:""}${alt}</span><label class="muted"><input type="checkbox" data-ench="${esc(o.n)}" data-sl="${sl}" ${on?"checked":""}> Applied</label></li>`)}
+  rows.push(`<li class="${on?"done":""}"><button class="lnk" data-s="${sl}">${LBL[sl]}</button><span><b class="en" data-etip="${esc(o.n)}" tabindex="0">${esc(o.n)}</b>${o.e?` <span class="muted">(${esc(o.e)})</span>`:""}${o.why1?`<br><small class="muted">${esc(o.why1)}</small>`:""}${alt}</span><label class="muted"><input type="checkbox" data-ench="${esc(o.n)}" data-sl="${sl}" ${on?"checked":""}> Applied</label></li>`)}
  const none=SLOTS.filter(([sl])=>!E[sl]).map(([sl])=>LBL[sl]);
  const tot={};let gold=0;for(const b of Object.values(buy)){const m=EMATS.e[b.n];if(!m)continue;for(const x of m.mats||[])tot[x.n]=(tot[x.n]||0)+x.q*b.sl.length;gold+=(m.gold||0)*b.sl.length}
  const totH=Object.keys(tot).length?`<details class="mats"><summary>All materials for what's left</summary><ul class="enlist shop">${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([n,q])=>`<li><span>${esc(n)}</span><span class="muted">×${q}</span></li>`).join("")}${gold?`<li><span>Gold</span><span class="muted">${gold}g</span></li>`:""}</ul><small class="muted">Totals use one enchant per slot. Hover an enchant for its recipe.</small></details>`:"";
@@ -539,7 +542,7 @@ function charForm(c){c=c||{name:"",cls:"Priest",level:60,specs:[],game:"forever"
   const b=e.target.closest("[data-fac]");if(!b)return;form.querySelector("[name=faction]").value=b.dataset.fac;form.querySelectorAll("[data-fac]").forEach(x=>x.setAttribute("aria-pressed",x===b));fill()};
  fill();
 }
-let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612190520").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
+let ITEMS=null,SP3=null,ITP=null;const loadItems=()=>{if(!SP3)SP3=loadSprite("sprite3").then(()=>{if(!document.querySelector("dialog[open]"))render()}).catch(()=>{});if(ITEMS)return Promise.resolve(ITEMS);if(!ITP)ITP=fetch("items.json?v=202612190736").then(r=>r.json()).then(j=>{let x={};try{x=JSON.parse(localStorage.getItem("gearTracker.items"))||{}}catch(e){}for(const k in x)if(!j[k])j[k]=x[k];ITEMS=j;return j}).catch(e=>{ITP=null;throw e});return ITP};
 const PROF={Warrior:{Axe:"12",Mace:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Paladin:{Axe:"12",Mace:"12",Sword:"12",Polearm:"2"},
  Hunter:{Axe:"12",Sword:"12",Dagger:"1",["Fist Weapon"]:"1",Polearm:"2",Staff:"2"},Rogue:{Dagger:"1",["Fist Weapon"]:"1",Mace:"1",Sword:"1"},
  Priest:{Dagger:"1",Mace:"1",Staff:"2"},Shaman:{Axe:"12",Mace:"12",Dagger:"1",["Fist Weapon"]:"1",Staff:"2"},Mage:{Dagger:"1",Sword:"1",Staff:"2"},
@@ -785,15 +788,15 @@ document.addEventListener("focusin",e=>{const el=e.target.querySelector&&e.targe
 document.addEventListener("scroll",()=>{tip.style.display="none"},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur.slot&&!dlg.open){cur.slot=null;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.char){cur.char=h;cur.spec=null;cur.slot=null;render()}});
-fetch("sets.json?v=202612190520").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
-fetch("tips.json?v=202612190520").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
-fetch("news.json?v=202612190520").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
-fetch("changelog.json?v=202612190520").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
-fetch("fixes.json?v=202612190520").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
-fetch("enchmats.json?v=202612190520").then(r=>r.json()).then(j=>{EMATS=j&&j.e?j:{e:{}}}).catch(()=>{});
-fetch("enchants.json?v=202612190520").then(r=>r.json()).then(j=>{ENCH=j&&j.specs?j:{specs:{}};render()}).catch(()=>{});
-fetch("buffs.json?v=202612190520").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
-fetch("raid.json?v=202612190520").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
+fetch("sets.json?v=202612190736").then(r=>r.json()).then(j=>{SETS=j;render()}).catch(()=>{});
+fetch("tips.json?v=202612190736").then(r=>r.json()).then(j=>{TIPS=j;render()}).catch(()=>{});
+fetch("news.json?v=202612190736").then(r=>r.json()).then(j=>{NEWS=j;newsDraw()}).catch(()=>{});
+fetch("changelog.json?v=202612190736").then(r=>r.json()).then(j=>{CLOG=j;newsDraw()}).catch(()=>{});
+fetch("fixes.json?v=202612190736").then(r=>r.json()).then(j=>{FIXES=j||{};render()}).catch(()=>{});
+fetch("enchmats.json?v=202612190736").then(r=>r.json()).then(j=>{EMATS=j&&j.e?j:{e:{}}}).catch(()=>{});
+fetch("enchants.json?v=202612190736").then(r=>r.json()).then(j=>{ENCH=j&&j.specs?j:{specs:{}};render()}).catch(()=>{});
+fetch("buffs.json?v=202612190736").then(r=>r.json()).then(j=>{BUFFS=j&&j.items?j:{items:{}};render()}).catch(()=>{});
+fetch("raid.json?v=202612190736").then(r=>r.json()).then(j=>{RAID=j;if(RAIDVIEW)render()}).catch(()=>{});
 // ---- Raid loot: every Phase 1 drop, before and after hotfixes ----
 const tipLines=(L,mark,cls)=>(L||[]).filter(([l,r,c])=>c!=="g").map(([l,r,c])=>`<div class="r c${esc(c)}${mark&&mark.has(l+(r?" "+r:""))?" "+cls:""}"><span>${esc(l)}</span>${r?`<span>${esc(r)}</span>`:""}</div>`).join("");
 function raidCard(id){
@@ -927,7 +930,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="newsX"){newsMark();newsDraw()}});
 loadSprite("sprite2").then(render).catch(()=>{});
 setTimeout(()=>loadItems().then(render).catch(()=>{}),500);
-fetch("lists.json?v=202612190520").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
+fetch("lists.json?v=202612190736").then(r=>r.json()).then(j=>{LISTS=j;(j._two||[]).forEach(i=>TWO.add(String(i)));for(const v of Object.values(j))for(const e of [...(v.preList||[]),...(v.raidList||[])])if(!ITEM[e.id])ITEM[e.id]={id:e.id,name:e.name,icon:e.icon,q:e.q,ilvl:e.ilvl,two:e.two};render()}).catch(()=>{});
 render();
 const timer=0;
 function localDb(){const K="gearTracker.v1",subs={};const all=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
@@ -953,7 +956,7 @@ document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("
 </script>
 <script data-goatcounter="https://stankygear.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#2a2418;color:#e8e2d0;border:1px solid #7a5a2e;border-radius:10px;padding:8px 12px;z-index:50;box-shadow:0 4px 16px #0006">A new version of the tracker is available. <button type="button" onclick="location.reload()">Update now</button></div>
-<script>(()=>{const B="202612190520";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
-<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-18 08:26 UTC</p>
+<script>(()=>{const B="202612190736";let shown=false;const chk=()=>{if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v&&j.v>B){shown=true;if(!document.querySelector("dialog[open]")&&(document.hidden||!document.hasFocus()))location.reload();else document.getElementById("upd").hidden=false}}).catch(()=>{})};setTimeout(chk,3000);setInterval(chk,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()})})();</script>
+<p style="text-align:center;color:#8a8f98;font-size:12px;margin:24px 0">Version 2026-12-19 07:36 UTC</p>
 </body>
 </html>

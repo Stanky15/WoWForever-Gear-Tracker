@@ -1,6 +1,14 @@
 {
  "items": [
   {
+   "d": "2026-12-19",
+   "t": "Weapon enchants now match your weapon",
+   "x": [
+    "If your main hand is a one-hander, the tracker now recommends a one-hand enchant. Before, some specs were shown the guides' staff enchant even with a one-handed weapon.",
+    "Spell casters get Enchant Weapon - Spell Power, healers get Enchant Weapon - Healing Power, and Feral and Hunters get Enchant Weapon - Agility. The two-hand option is still listed underneath."
+   ]
+  },
+  {
    "d": "2026-12-18",
    "t": "Recommended enchants for every slot",
    "x": [
