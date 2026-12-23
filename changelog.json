@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-23",
+   "t": "Survival Hunter wrist enchant, Warcraft Tavern picks, and two more enchant recipes",
+   "x": [
+    "Survival Hunters now get Enchant Bracer - Superior Strength on wrists, matching BisBeard's Dec 21 update. Beast Mastery and Marksmanship keep Superior Intellect.",
+    "Warcraft Tavern's Tier 1 BiS picks for Mage and Rogue now show up as alternatives in the raid lists, tagged with the guide's name. BisBeard's picks stay on top.",
+    "Wild Leather Armor Kit and SAF-T Ultra Precision Scope materials now come from Wowhead and are double-checked against Metaforge."
+   ]
+  },
+  {
    "d": "2026-12-22",
    "t": "What's new is sorted newest first",
    "x": [
