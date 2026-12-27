@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-27",
+   "t": "BisBeard's Dec 26 re-sim for six classes",
+   "x": [
+    "BisBeard re-ran its simulations for Priest, Rogue, Druid, Paladin, Mage and Shaman on Dec 26. All 18 of those specs now show the new raid BiS picks. Warrior, Hunter and Warlock are unchanged.",
+    "Enchant picks for those classes follow the new guide too. For example, Rogues and Feral Druids now use Lesser Arcanum of Voracity (Agility) on head and legs and Superior Agility on wrists, and Discipline and Holy Priests use Mystic Rugged Armor Kits on hands and feet.",
+    "Four new enchants have material tooltips: Bracer - Superior Agility, Shield - Critical Strike, Off-Hand - Superior Intellect and 2H Weapon - Superior Impact. Each is checked against a second source."
+   ]
+  },
+  {
    "d": "2026-12-23",
    "t": "Survival Hunter wrist enchant, Warcraft Tavern picks, and two more enchant recipes",
    "x": [
