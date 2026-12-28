@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-28",
+   "t": "BisBeard's re-sim now covers Warrior, Hunter and Warlock",
+   "x": [
+    "BisBeard's Dec 26 simulation update reached Warrior, Hunter and Warlock too, so all 27 specs now show the new raid BiS picks. For example, Fury Warriors now use Deathbringer and Quel'Shalla, and Beast Mastery Hunters use Buriza-Do Kyanon.",
+    "Enchant picks for those classes follow the new guide. Hunters now use Bracer - Superior Agility on wrists, and Protection Warriors get Lesser Arcanum of Tenacity, Bracer - Superior Stamina and Shield - Excellent Stamina.",
+    "The three new enchants have material tooltips, and each is checked against a second source."
+   ]
+  },
+  {
    "d": "2026-12-27",
    "t": "BisBeard's Dec 26 re-sim for six classes",
    "x": [
