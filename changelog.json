@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-29",
+   "t": "All raid loot counted, and Wowhead and Icy Veins now lead the BiS picks",
+   "x": [
+    "Added the four Barrow Deeps bosses behind the locked door (Ravus and Darlissa, Del'lynar Songwood, Sonya Darkhallow, Umbrinoth) plus the Ancient Verdict trash drop. The Gloves and Leggings tier tokens now show their bosses.",
+    "Filled in about 70 missing Hyjal Summit drops (mostly Council of Thorns, Nythus and The Wild King) and the Head of Onyxia rewards. The tracker now knows 461 raid items, checked against Method and Conquest Capped.",
+    "Each spec's BiS now comes from Wowhead or Icy Veins, whichever updated its full raid list more recently. The other site and BisBeard show as alternatives. Wowhead has no raid list yet for Discipline Priest or any Hunter spec, so Icy Veins leads there."
+   ]
+  },
+  {
    "d": "2026-12-28",
    "t": "BisBeard's re-sim now covers Warrior, Hunter and Warlock",
    "x": [
