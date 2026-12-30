@@ -1,6 +1,15 @@
 {
  "items": [
   {
+   "d": "2026-12-30",
+   "t": "Wowhead updated Arms, Fury and Protection Paladin",
+   "x": [
+    "Arms Warriors now use Pauldrons of Shattered Summits, Destructive Bindings and Direclaw Greaves. Fury Warriors now use Quel'Shalla, the Perfect Darkness in the off hand.",
+    "Protection Paladins now use Locket of Forbidden Love, Warden's Signet of Vigilance and Ring of Violet Diamonds.",
+    "Added three more Umbrinoth drops: Hood of Fractured Halls, Destructive Bindings and Dreadbound Sabatons."
+   ]
+  },
+  {
    "d": "2026-12-29",
    "t": "All raid loot counted, and Wowhead and Icy Veins now lead the BiS picks",
    "x": [
